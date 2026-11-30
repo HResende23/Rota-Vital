@@ -15,6 +15,9 @@
 	<description>Protótipos de baixa fidelidade do projeto Rota Vital.</description>
 	<properties>
 		<java.version>17</java.version>
+		<jacoco.version>0.8.15</jacoco.version>
+		<cucumber.version>8.0.4</cucumber.version>
+		<archunit.version>1.5.1</archunit.version>
 	</properties>
 <dependencies>
 
@@ -62,6 +65,20 @@
         <artifactId>h2</artifactId>
         <scope>test</scope>
     </dependency>
+    <!-- BDD: cenários em Gherkin (português) executados pelo Cucumber -->
+    <dependency>
+        <groupId>io.cucumber</groupId>
+        <artifactId>cucumber-java</artifactId>
+        <version>${cucumber.version}</version>
+        <scope>test</scope>
+    </dependency>
+    <!-- Testes de arquitetura: garantem a regra de dependência entre as camadas -->
+    <dependency>
+        <groupId>com.tngtech.archunit</groupId>
+        <artifactId>archunit</artifactId>
+        <version>${archunit.version}</version>
+        <scope>test</scope>
+    </dependency>
 </dependencies>
 	
 	<build>
@@ -69,6 +86,29 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<!-- Mede a cobertura dos testes. Relatório em target/site/jacoco/index.html -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>${jacoco.version}</version>
+				<executions>
+					<!-- Liga o agente do JaCoCo na JVM que roda os testes -->
+					<execution>
+						<id>preparar-agente</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<!-- Gera o relatório (HTML, XML e CSV) depois dos testes -->
+					<execution>
+						<id>gerar-relatorio</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>
