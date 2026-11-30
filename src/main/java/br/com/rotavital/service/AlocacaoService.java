@@ -18,6 +18,7 @@ import br.com.rotavital.alocacao.dominio.DadoInvalidoException;
 import br.com.rotavital.alocacao.dominio.RegraDeNegocioException;
 import br.com.rotavital.alocacao.dominio.Requisicao;
 import br.com.rotavital.alocacao.dominio.ReservaConfirmada;
+import br.com.rotavital.alocacao.dominio.SelecaoFefo;
 import br.com.rotavital.alocacao.dominio.StatusBolsa;
 import br.com.rotavital.alocacao.dominio.StatusRequisicao;
 import br.com.rotavital.repository.BolsaHemoComponenteRepository;
@@ -31,6 +32,7 @@ public class AlocacaoService {
     private final BolsaHemoComponenteRepository bolsas;
     private final ApplicationEventPublisher eventos;
     private final Clock relogio;
+    private final SelecaoFefo fefo = new SelecaoFefo();
 
     public AlocacaoService(RequisicaoRepository requisicoes,
                            BolsaHemoComponenteRepository bolsas,
@@ -73,13 +75,11 @@ public class AlocacaoService {
 
     private List<BolsaHemoComponente> selecionarParaProposta(Requisicao requisicao) {
         LocalDate hoje = LocalDate.now(relogio);
-        return bolsas
+        // O banco só traz as candidatas; quem decide a proposta é o domínio.
+        var candidatas = bolsas
             .findByComponenteAndStatusAndValidadeGreaterThanEqualOrderByValidadeAscCodigoAsc(
-                requisicao.getComponente(), StatusBolsa.DISPONIVEL, hoje)
-            .stream()
-            .filter(b -> b.elegivelPara(requisicao.getComponente(), requisicao.getTipoSanguineo(), hoje))
-            .limit(requisicao.getQuantidade())
-            .toList();
+                requisicao.getComponente(), StatusBolsa.DISPONIVEL, hoje);
+        return fefo.selecionar(requisicao, candidatas, hoje);
     }
 
     @Transactional
