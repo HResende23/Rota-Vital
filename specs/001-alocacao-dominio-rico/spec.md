@@ -3,7 +3,7 @@
 **Funcionalidade**: `001-alocacao-dominio-rico`
 **Branch**: `entrega-final`
 **Criada em**: 30/11/2026
-**Status**: Implementada
+**Status**: Em implementação · **Máquina de estados**: [maquina-de-estados.md](maquina-de-estados.md)
 **Origem**: comentários do professor para a entrega final — levar DDD a sério e
 eliminar entidades anêmicas, organizar o sistema em camadas com Clean Architecture,
 planejar a refatoração, aplicar TDD e BDD, usar SDD e manter uma esteira de CI/CD.

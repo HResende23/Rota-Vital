@@ -8,18 +8,18 @@ refatoração.
 
 ## Fase 1 — Esteira e medição
 
-- [ ] T001 Adicionar JaCoCo, Cucumber e ArchUnit ao `pom.xml`
-- [ ] T002 Medir a cobertura antes da refatoração
-- [ ] T003 Criar a esteira de CI/CD no GitHub Actions
+- [x] T001 Adicionar JaCoCo, Cucumber e ArchUnit ao `pom.xml` — `93b7b23`
+- [x] T002 Medir a cobertura antes da refatoração — medido no Windows: 95,7% linhas, 83,6% ramos, 340 testes
+- [x] T003 Criar a esteira de CI/CD no GitHub Actions — `93b7b23`
 
 ## Fase 2 — Domínio (TDD)
 
-- [ ] T004 [H4] **TESTE** Tipo sanguíneo expõe grupo ABO e fator Rh
-- [ ] T005 [H4] Implementar `GrupoAbo`, `FatorRh` e enriquecer `TipoSanguineo`
-- [ ] T006 [H4] **TESTE** Compatibilidade por componente: matriz de hemácias e tipo idêntico
-- [ ] T007 [H4] Implementar `RegraDeCompatibilidade` e as duas estratégias, escolhidas pelo `TipoComponente`
-- [ ] T008 [H1] **TESTE** Bolsa vencida e disponível em uma data informada
-- [ ] T009 [H1] Implementar `estaVencidaEm` e `estaDisponivelEm`, com invariantes no construtor da bolsa
+- [x] T004 [H4] **TESTE** Tipo sanguíneo expõe grupo ABO e fator Rh — `b9d6993`
+- [x] T005 [H4] Implementar `GrupoAbo`, `FatorRh` e enriquecer `TipoSanguineo` — `f6e6db0`
+- [x] T006 [H4] **TESTE** Compatibilidade por componente: matriz de hemácias e tipo idêntico — `b9d6993`
+- [x] T007 [H4] Implementar `RegraDeCompatibilidade` e as duas estratégias, escolhidas pelo `TipoComponente` — `f6e6db0 e 672a2c4`
+- [x] T008 [H1] **TESTE** Bolsa vencida e disponível em uma data informada — `7019c1e`
+- [x] T009 [H1] Implementar `estaVencidaEm` e `estaDisponivelEm`, com invariantes no construtor da bolsa — `80e936b`
 - [ ] T010 [H3] **TESTE** Requisição recusa dados inválidos na criação
 - [ ] T011 [H3] Implementar as invariantes da `Requisicao` e a referência ao solicitante por ID
 - [ ] T012 [H2] **TESTE** `alocar` recusa lote com bolsa inelegível, repetida ou em quantidade errada
@@ -38,6 +38,8 @@ refatoração.
 
 ## Fase 4 — BDD, arquitetura e entrega
 
+- [x] T021a Documentar a máquina de estados e os cenários BDD — [maquina-de-estados.md](maquina-de-estados.md)
+
 - [ ] T022 [H1–H4] Cenários Gherkin em português e passos do Cucumber
 - [ ] T023 Regras do ArchUnit para as camadas da Alocação
 - [ ] T024 Rodar todos os testes antigos e novos
@@ -48,3 +50,15 @@ refatoração.
 
 Fase 1 antes de tudo. No domínio, cada **TESTE** vem antes da sua implementação.
 A Fase 3 depende do domínio pronto, e a Fase 4 depende da Fase 3.
+
+## Registro de andamento
+
+| Etapa | Estado | Commits |
+|---|---|---|
+| Esteira e ferramentas (T001–T003) | Concluída | `93b7b23` |
+| Documentos de SDD | Concluída | `97ba70b` |
+| Domínio no pacote novo, sem mudar comportamento | Concluída | `3c1bb1b` |
+| Tipo sanguíneo e compatibilidade (T004–T007) | Concluída | `b9d6993` → `f6e6db0` → `672a2c4` |
+| Bolsa com regras por data (T008–T009) | Concluída | `7019c1e` → `80e936b` |
+| Máquina de estados e cenários BDD | Concluída | este commit |
+| Requisição com invariantes e elegibilidade (T010–T013) | Próxima | — |
