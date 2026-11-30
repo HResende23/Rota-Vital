@@ -1,4 +1,4 @@
-package br.com.rotavital.repository;
+package br.com.rotavital.alocacao.adaptadores.persistencia;
 
 import br.com.rotavital.alocacao.dominio.*;
 
@@ -7,7 +7,6 @@ import java.util.List;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import jakarta.persistence.LockModeType;
-import br.com.rotavital.model.*;
 
 public interface BolsaHemoComponenteRepository extends JpaRepository<BolsaHemoComponente, String> {
     List<BolsaHemoComponente> findByComponenteAndStatusAndValidadeGreaterThanEqualOrderByValidadeAscCodigoAsc(

@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import br.com.rotavital.alocacao.dominio.BolsaHemoComponente;
-import br.com.rotavital.repository.BolsaHemoComponenteRepository;
+import br.com.rotavital.alocacao.adaptadores.persistencia.BolsaHemoComponenteRepository;
 
 @Service
 public class EstoqueService {

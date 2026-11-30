@@ -1,4 +1,4 @@
-package br.com.rotavital.repository;
+package br.com.rotavital.alocacao.adaptadores.persistencia;
 
 import java.util.Optional;
 import org.springframework.data.jpa.repository.*;

@@ -21,8 +21,8 @@ import br.com.rotavital.alocacao.dominio.ReservaConfirmada;
 import br.com.rotavital.alocacao.dominio.SelecaoFefo;
 import br.com.rotavital.alocacao.dominio.StatusBolsa;
 import br.com.rotavital.alocacao.dominio.StatusRequisicao;
-import br.com.rotavital.repository.BolsaHemoComponenteRepository;
-import br.com.rotavital.repository.RequisicaoRepository;
+import br.com.rotavital.alocacao.adaptadores.persistencia.BolsaHemoComponenteRepository;
+import br.com.rotavital.alocacao.adaptadores.persistencia.RequisicaoRepository;
 import br.com.rotavital.repository.UserRepository;
 
 @Service

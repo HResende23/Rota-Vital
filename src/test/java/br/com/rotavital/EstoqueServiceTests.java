@@ -3,7 +3,7 @@ package br.com.rotavital;
 import br.com.rotavital.alocacao.dominio.*;
 
 import br.com.rotavital.model.*;
-import br.com.rotavital.repository.BolsaHemoComponenteRepository;
+import br.com.rotavital.alocacao.adaptadores.persistencia.BolsaHemoComponenteRepository;
 import br.com.rotavital.service.EstoqueService;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDate;

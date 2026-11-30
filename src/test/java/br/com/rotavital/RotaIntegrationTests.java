@@ -1,5 +1,6 @@
 package br.com.rotavital;
 
+import br.com.rotavital.alocacao.adaptadores.persistencia.*;
 import br.com.rotavital.alocacao.dominio.*;
 
 import java.time.LocalDate;
