@@ -1,7 +1,7 @@
 # Especificação: Alocação com domínio rico e Clean Architecture
 
 **Funcionalidade**: `001-alocacao-dominio-rico`
-**Branch**: `entrega-final`
+**Branch**: `001-alocacao-dominio-rico`, que entra na `main` por pull request
 **Criada em**: 30/11/2026
 **Status**: Implementada em 30/11/2026, com a questão QA-001 em aberto · **Máquina de estados**: [maquina-de-estados.md](maquina-de-estados.md)
 **Origem**: comentários do professor para a entrega final — levar DDD a sério e
@@ -161,4 +161,4 @@ existentes.
 | CS-001 | 396 testes verdes; os casos dos três testes de serviços removidos continuam verificados (nota acima) |
 | CS-002 | 100% das linhas em `alocacao.dominio` e em `alocacao.aplicacao`; o mínimo de 90% está no `jacoco:check` |
 | CS-003 | As 4 regras de `CamadasDaAlocacaoTest` passam e falham quando uma violação é plantada |
-| CS-004 | 24 cenários verdes no `mvn verify`; a esteira confirma no primeiro push da branch |
+| CS-004 | 24 cenários verdes no `mvn verify`; a esteira confirma no pull request |

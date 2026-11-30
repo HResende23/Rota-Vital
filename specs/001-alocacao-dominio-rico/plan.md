@@ -104,6 +104,14 @@ framework. O Cucumber 8 é chamado pela linha de comando dentro de um teste JUni
 porque o motor JUnit Platform do Cucumber 8 é compilado para o JUnit 6.1, e o
 Spring Boot 4.1.1 traz o 6.0.3.
 
+**D9. Integração por pull request.** O trabalho é feito na branch
+`001-alocacao-dominio-rico`, com o mesmo nome da spec (convenção do Spec Kit), e
+entra na `main` por pull request. A esteira roda no PR, antes do merge, como pede o
+princípio IV da constituição: nada entra na `main` sem passar por ela. O merge
+preserva os commits (sem squash), porque a sequência teste → código → refatoração é a
+evidência do TDD. Na `main`, a esteira publica a imagem Docker (CD). A esteira deixa de
+rodar no push de outras branches, para não repetir a execução do PR.
+
 ## Desenho da fase 3: aplicação e adaptadores
 
 ### Portas

@@ -46,6 +46,7 @@ refatoração.
 - [x] T024 Rodar todos os testes antigos e novos — 396 testes JUnit verdes em `d1df4fa` (um deles roda os 24 cenários BDD)
 - [x] T025 Medir a cobertura depois e fixar o limite mínimo na esteira — `04b1321` (medição) e `3ea3c80` (limites no `pom.xml` e relatório BDD na esteira)
 - [x] T026 Documentar a entrega e atualizar o README — este commit ([resumo da entrega](../../docs/entrega-final/README.md))
+- [ ] T027 Abrir o pull request de `001-alocacao-dominio-rico` para a `main`, esperar a esteira verde e fazer o merge sem squash (D9)
 
 ## Dependências
 
@@ -74,4 +75,6 @@ A Fase 3 depende do domínio pronto, e a Fase 4 depende da Fase 3.
 | Regras de arquitetura (T023) | Concluída | `d1df4fa` |
 | Medição depois e limites de cobertura no plano (T024) | Concluída | `04b1321` |
 | Cobertura mínima na esteira (T025) | Concluída | `3ea3c80` |
-| Resumo da entrega e README (T026) | Concluída | este commit |
+| Resumo da entrega e README (T026) | Concluída | `2ab4208` e `c6f9c42` |
+| Integração por pull request (D9) | Concluída | este commit |
+| Pull request e merge na `main` (T027) | Próxima | — |

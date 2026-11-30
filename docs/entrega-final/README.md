@@ -2,7 +2,9 @@
 
 Refatoração do módulo de **Alocação** do Rota Vital (requisição, proposta e reserva
 de bolsas) com domínio rico, Clean Architecture, TDD, BDD e SDD, e uma esteira de
-CI/CD que garante tudo isso a cada push. O trabalho está na branch `entrega-final`.
+CI/CD que garante tudo isso a cada mudança. O trabalho foi feito na branch
+`001-alocacao-dominio-rico` e entra na `main` por pull request, com a esteira verde e
+sem squash, para que os commits do TDD continuem visíveis (decisão D9).
 
 ## Onde está cada cobrança
 
