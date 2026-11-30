@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -41,6 +42,7 @@ class MonitoramentoIntegrationTests {
     @Autowired RequisicaoRepository requisicoes;
     @Autowired BolsaHemoComponenteRepository bolsas;
     @Autowired UserRepository users;
+    @Autowired JdbcTemplate jdbc;
     private Long usuarioId;
 
     @BeforeEach
@@ -151,6 +153,21 @@ class MonitoramentoIntegrationTests {
             .andExpect(status().isConflict());
         assertEquals(StatusBolsa.INDISPONIVEL, bolsas.findById("B101").orElseThrow().getStatus(),
             "reconhecer o alerta não libera as bolsas");
+    }
+
+    @Test
+    void alertaBloqueiaInclusiveBolsaQueVenceuDuranteOTransporte() throws Exception {
+        Long id = remessaReservada();
+        // A bolsa estava válida na reserva e venceu com a remessa a caminho.
+        jdbc.update("update bolsa_hemo_componente set validade = ? where codigo = ?",
+            LocalDate.now().minusDays(1), "B101");
+        leitura(id, "{\"temperatura\":7.0}").andExpect(status().isCreated());
+        leitura(id, "{\"temperatura\":8.0}")
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.status").value("PENDENTE_AVALIACAO"));
+        assertEquals(StatusBolsa.INDISPONIVEL, bolsas.findById("B101").orElseThrow().getStatus(),
+            "a bolsa vencida também precisa ser bloqueada");
+        assertEquals(StatusBolsa.INDISPONIVEL, bolsas.findById("B102").orElseThrow().getStatus());
     }
 
     @Test
