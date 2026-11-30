@@ -2,42 +2,43 @@ package br.com.rotavital.alocacao.dominio;
 
 import java.time.LocalDate;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
-import jakarta.validation.constraints.FutureOrPresent;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
 /**
  * Bolsa de hemocomponente do estoque. Decide sozinha se está vencida, disponível e
  * elegível, sempre para uma data informada pelo relógio da aplicação.
+ * <p>
+ * As invariantes ficam no construtor. Não há Bean Validation aqui: "não cadastrar bolsa
+ * vencida" é regra do cadastro (caso de uso CadastrarBolsa), não da bolsa. Uma bolsa que
+ * vence no estoque continua existindo e precisa poder ser bloqueada.
  */
 @Entity
 public class BolsaHemoComponente {
 
     @Id
-    @NotBlank(message = "O código da bolsa é obrigatório")
     private String codigo;
 
-    @NotNull(message = "O tipo de componente é obrigatório")
+    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private TipoComponente componente;
 
-    @NotNull(message = "O tipo sanguíneo é obrigatório")
+    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private TipoSanguineo tipoSanguineo;
 
-    @NotNull(message = "A validade é obrigatória")
-    @FutureOrPresent(message = "A validade não pode estar no passado")
+    @Column(nullable = false)
     private LocalDate validade;
 
-    @NotNull(message = "O status da bolsa é obrigatório")
+    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private StatusBolsa status;
 
-    public BolsaHemoComponente() {
+    /** Só para o JPA. */
+    protected BolsaHemoComponente() {
     }
 
     public BolsaHemoComponente(
