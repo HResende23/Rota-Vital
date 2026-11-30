@@ -273,7 +273,7 @@ Reinicie/recompile a aplicação após atualizar. Se usar Docker:
 docker compose up --build
 ```
 
-**Documentação detalhada:** [Integração web e Thymeleaf](docs/integracao-web-thymeleaf.md).
+**Documentação detalhada:** [Integração web e Thymeleaf](docs/entrega-03/integracao-web-thymeleaf.md).
 **Issue de acompanhamento:** [#6 — Integração web e autenticação](https://github.com/HResende23/Rota-Vital/issues/6).
 
 ### Rota e monitoramento
