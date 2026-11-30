@@ -96,6 +96,16 @@ existentes.
 - Duas reservas simultâneas da mesma bolsa: só uma vence (bloqueio pessimista,
   requisição primeiro e bolsas na ordem do código).
 
+## Questões em aberto
+
+- **QA-001 — Preservar o doador universal.** A proposta segue FEFO puro entre as
+  bolsas compatíveis: se uma bolsa O− vence antes de uma A+, ela é proposta para um
+  paciente A+. Em hemocentros reais, costuma-se preferir o tipo idêntico e guardar o
+  O− para quem só pode receber O−. Mudar isso altera o comportamento atual (e um
+  teste de integração que o confirma), então fica registrado para decisão do
+  professor e do grupo. Se aprovado, a mudança fica isolada na `SelecaoFefo`: ordenar
+  primeiro por "tipo idêntico", depois pela validade.
+
 ## Requisitos funcionais
 
 - **RF-001**: A requisição DEVE validar, ao ser criada, solicitante, hospital (1 a

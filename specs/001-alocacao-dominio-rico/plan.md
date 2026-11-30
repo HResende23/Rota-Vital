@@ -104,6 +104,61 @@ framework. O Cucumber 8 é chamado pela linha de comando dentro de um teste JUni
 porque o motor JUnit Platform do Cucumber 8 é compilado para o JUnit 6.1, e o
 Spring Boot 4.1.1 traz o 6.0.3.
 
+## Desenho da fase 3: aplicação e adaptadores
+
+### Portas
+
+| Porta | Camada | Métodos | Implementação |
+|---|---|---|---|
+| `Requisicoes` | domínio | `salvar`, `porId`, `porIdParaReserva` (com bloqueio), `doSolicitante` | `RequisicoesJpa` |
+| `Bolsas` | domínio | `todas`, `existe`, `salvar`, `candidatasPara(componente, hoje)`, `paraReserva(codigos)` (com bloqueio, na ordem do código) | `BolsasJpa` |
+| `Solicitantes` | aplicação | `existe(id)` | `SolicitantesJpa` (usa o `UserRepository`) |
+| `Transacoes` | aplicação | `executar(trabalho)`, `consultar(trabalho)` (só leitura) | `TransacoesSpring` (`TransactionTemplate`) |
+| `PublicadorDeEventos` | aplicação | `publicar(evento)` | `PublicadorDeEventosSpring` (`ApplicationEventPublisher`) |
+
+### Casos de uso
+
+| Caso de uso | Entrada → saída | Regras, na ordem em que são conferidas |
+|---|---|---|
+| `CadastrarRequisicao` | `NovaRequisicao` → `RequisicaoResposta` | Solicitante existe (404 "Usuário não encontrado"); invariantes da `Requisicao` (400) |
+| `ConsultarRequisicoes` | id → `RequisicaoResposta`; solicitante → lista | Requisição existe (404 "Requisição não encontrada") |
+| `ProporAlocacao` | id → `PropostaAlocacao` | Existe (404); pendente (409 "Requisição já alocada"); `SelecaoFefo` e faltantes |
+| `ConfirmarReserva` | id + `ConfirmacaoReserva` → `RequisicaoResposta` | Bloqueia a requisição (404); pendente (409); códigos distintos na quantidade (400); bloqueia as bolsas na ordem do código (404 "Bolsa não encontrada"); `Requisicao.alocar` (409 se inelegível); publica `ReservaConfirmada` |
+| `CadastrarBolsa` | `NovaBolsa` → `BolsaResposta` | Validade não está no passado (400); código único (400 "Já existe uma bolsa cadastrada com o código X") |
+| `ConsultarEstoque` | — → lista de `BolsaResposta` | Calcula vencida e disponível com a data de hoje |
+
+A ordem das conferências é a mesma do `AlocacaoService` atual, para que cada erro
+continue saindo com o mesmo código HTTP e a mesma mensagem.
+
+### Adaptadores
+
+- **Web**: `AlocacaoController` e `EstoqueController` recebem DTOs com Bean
+  Validation (`NovaRequisicaoRequest`, `ConfirmacaoReservaRequest`, `NovaBolsaRequest`),
+  com os mesmos campos JSON de hoje, e os convertem em comandos da aplicação. Um
+  `@RestControllerAdvice` restrito aos dois controllers traduz 400, 404 e 409.
+- **Telas**: o `TelasController` chama os casos de uso e converte as exceções do
+  domínio em mensagens na tela, ou em 404 quando a requisição não existe.
+- **Persistência**: os repositórios Spring Data vão para `adaptadores/persistencia`,
+  ao lado das implementações das portas.
+- **Infraestrutura**: `AlocacaoConfig` cria os casos de uso como beans.
+
+### Efeitos colaterais planejados
+
+- As anotações de Bean Validation saem da `BolsaHemoComponente` e vão para o
+  `NovaBolsaRequest` (corrige o bug latente da decisão D3). Os construtores sem
+  argumentos das entidades ficam `protected`, só para o JPA.
+- O evento `ReservaConfirmada` continua sendo tratado na mesma transação: a
+  publicação acontece dentro de `Transacoes.executar`, então, se a abertura da
+  remessa falhar, a reserva inteira é desfeita.
+
+### Testes que mudam
+
+| Teste antigo | Destino |
+|---|---|
+| `CompatibilidadeServiceTests`, `CompatibilidadeMatrizTests` | Cobertos por `CompatibilidadeTest` (mesmas 192 combinações e mesmos exemplos); saem junto com o `CompatibilidadeService` |
+| `EstoqueServiceTests` | Viram testes do caso de uso `CadastrarBolsa`, com repositório em memória |
+| Testes de integração que usavam `AlocacaoService` | Passam a chamar os casos de uso; as asserções não mudam |
+
 ## Estratégia de testes
 
 | Nível | O que prova | Onde |

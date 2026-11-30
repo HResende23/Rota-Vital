@@ -20,12 +20,12 @@ refatoração.
 - [x] T007 [H4] Implementar `RegraDeCompatibilidade` e as duas estratégias, escolhidas pelo `TipoComponente` — `f6e6db0 e 672a2c4`
 - [x] T008 [H1] **TESTE** Bolsa vencida e disponível em uma data informada — `7019c1e`
 - [x] T009 [H1] Implementar `estaVencidaEm` e `estaDisponivelEm`, com invariantes no construtor da bolsa — `80e936b`
-- [ ] T010 [H3] **TESTE** Requisição recusa dados inválidos na criação
-- [ ] T011 [H3] Implementar as invariantes da `Requisicao` e a referência ao solicitante por ID
-- [ ] T012 [H2] **TESTE** `alocar` recusa lote com bolsa inelegível, repetida ou em quantidade errada
-- [ ] T013 [H2] Implementar a elegibilidade dentro da `Requisicao`
-- [ ] T014 [H1] **TESTE** Seleção FEFO ordena por validade e código e limita à quantidade
-- [ ] T015 [H1] Implementar o serviço de domínio `SelecaoFefo`
+- [x] T010 [H3] **TESTE** Requisição recusa dados inválidos na criação — `c6b4964`
+- [x] T011 [H3] Implementar as invariantes da `Requisicao` e a referência ao solicitante por ID — `e46e62a`
+- [x] T012 [H2] **TESTE** `alocar` recusa lote com bolsa inelegível, repetida ou em quantidade errada — `c6b4964`
+- [x] T013 [H2] Implementar a elegibilidade dentro da `Requisicao` — `e46e62a`
+- [x] T014 [H1] **TESTE** Seleção FEFO ordena por validade e código e limita à quantidade — `0547bcb`
+- [x] T015 [H1] Implementar o serviço de domínio `SelecaoFefo` — `7b50a16 e 0b43ef1`
 
 ## Fase 3 — Aplicação e adaptadores
 
@@ -61,4 +61,7 @@ A Fase 3 depende do domínio pronto, e a Fase 4 depende da Fase 3.
 | Tipo sanguíneo e compatibilidade (T004–T007) | Concluída | `b9d6993` → `f6e6db0` → `672a2c4` |
 | Bolsa com regras por data (T008–T009) | Concluída | `7019c1e` → `80e936b` |
 | Máquina de estados e cenários BDD | Concluída | este commit |
-| Requisição com invariantes e elegibilidade (T010–T013) | Próxima | — |
+| Requisição com invariantes e elegibilidade (T010–T013) | Concluída | `c6b4964` → `e46e62a` |
+| Seleção FEFO (T014–T015) | Concluída | `0547bcb` → `7b50a16` → `0b43ef1` |
+| Desenho da fase 3 no plano | Concluída | este commit |
+| Casos de uso, portas e adaptadores (T016–T021) | Próxima | — |
