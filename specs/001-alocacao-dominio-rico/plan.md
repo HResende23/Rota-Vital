@@ -236,10 +236,25 @@ ficaram vermelhos (3 de compatibilidade e a reserva com bolsa incompatível).
 
 ### Cobertura mínima (T025)
 
+Medida no fim da fase 4 (`d1df4fa`), com 396 testes JUnit, um deles rodando os 24
+cenários BDD. Os CSVs do JaCoCo estão em `docs/entrega-final/`.
+
+| Escopo | Linhas antes | Linhas depois | Ramos antes | Ramos depois |
+|---|---|---|---|---|
+| Projeto inteiro | 95,7% (1064/1112) | 96,0% (1209/1260) | 83,2% (361/434) | 84,7% (398/470) |
+| `alocacao.dominio` | — | 100% (155/155) | — | 100% (72/72) |
+| `alocacao.aplicacao` | — | 100% (101/101) | — | 95% (19/20) |
+
+Antes da refatoração esses dois pacotes não existiam: as regras estavam espalhadas
+em `model` e `service`.
+
 O `jacoco:check` roda no `mvn verify`, então a esteira quebra se a cobertura cair:
 
-- projeto inteiro: o valor medido no fim da fase 4, arredondado para baixo;
-- pacotes `alocacao.dominio` e `alocacao.aplicacao`: pelo menos 90% das linhas (CS-002).
+- projeto inteiro: 95% das linhas (o valor medido, arredondado para baixo) e 83% dos
+  ramos. Os ramos ficam no nível de antes da refatoração, e não no medido, para dar
+  folga aos ramos do monitoramento que dependem do horário em que o teste roda (por
+  exemplo, "há menos de 1 minuto" fora da faixa);
+- pacotes `alocacao.dominio` e `alocacao.aplicacao`: 90% das linhas (CS-002).
 
 ## Estratégia de testes
 

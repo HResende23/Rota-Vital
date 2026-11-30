@@ -9,7 +9,7 @@ refatoração.
 ## Fase 1 — Esteira e medição
 
 - [x] T001 Adicionar JaCoCo, Cucumber e ArchUnit ao `pom.xml` — `93b7b23`
-- [x] T002 Medir a cobertura antes da refatoração — medido no Windows: 95,7% linhas, 83,6% ramos, 340 testes
+- [x] T002 Medir a cobertura antes da refatoração — medido no Windows: 95,7% linhas, 83,2% ramos, 340 testes ([CSV](../../docs/entrega-final/cobertura-antes.csv))
 - [x] T003 Criar a esteira de CI/CD no GitHub Actions — `93b7b23`
 
 ## Fase 2 — Domínio (TDD)
@@ -42,8 +42,8 @@ refatoração.
 - [x] T021a Documentar a máquina de estados e os cenários BDD — [maquina-de-estados.md](maquina-de-estados.md)
 
 - [x] T022 [H1–H4] Cenários Gherkin em português e passos do Cucumber — `2897506` (vermelho) → `c8892cc` (24 cenários verdes)
-- [ ] T023 Regras do ArchUnit para as camadas da Alocação
-- [ ] T024 Rodar todos os testes antigos e novos
+- [x] T023 Regras do ArchUnit para as camadas da Alocação — `d1df4fa`
+- [x] T024 Rodar todos os testes antigos e novos — 396 testes JUnit verdes em `d1df4fa` (um deles roda os 24 cenários BDD)
 - [ ] T025 Medir a cobertura depois e fixar o limite mínimo na esteira
 - [ ] T026 Documentar a entrega e atualizar o README
 
@@ -70,5 +70,7 @@ A Fase 3 depende do domínio pronto, e a Fase 4 depende da Fase 3.
 | Bug latente da D3, provado por teste (T021b) | Concluída | `f1fa3f2` → `d396581` |
 | Registro da fase 3 e desenho da fase 4 | Concluída | `2ae17c6` |
 | Cenários BDD (T022) | Concluída | `2897506` → `c8892cc` |
-| Registro do BDD | Concluída | este commit |
-| Regras de arquitetura (T023) | Próxima | — |
+| Registro do BDD | Concluída | `823f4a0` |
+| Regras de arquitetura (T023) | Concluída | `d1df4fa` |
+| Medição depois e limites de cobertura no plano (T024) | Concluída | este commit |
+| Cobertura mínima na esteira (T025) | Próxima | — |
