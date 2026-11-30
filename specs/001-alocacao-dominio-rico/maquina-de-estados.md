@@ -87,6 +87,10 @@ pela regra do componente, situação `DISPONIVEL` e não vencida na data.
 
 ## 5. Como cada cenário simula uma requisição
 
+Os cenários estão em `src/test/resources/features/alocacao/` e rodam no `mvn verify`
+pelo `CenariosBddTest`. Os 14 caminhos viram 24 execuções, porque os esquemas têm
+vários exemplos. O relatório sai em `target/cucumber/alocacao.html`.
+
 - **Dado** monta o mundo: a data de hoje no relógio fixo, as bolsas do estoque e o
   hospital solicitante.
 - **Quando** executa um caso de uso, como faria a tela ou a API: cadastrar a

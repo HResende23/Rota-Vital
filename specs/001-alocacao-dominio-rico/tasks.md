@@ -41,7 +41,7 @@ refatoração.
 
 - [x] T021a Documentar a máquina de estados e os cenários BDD — [maquina-de-estados.md](maquina-de-estados.md)
 
-- [ ] T022 [H1–H4] Cenários Gherkin em português e passos do Cucumber
+- [x] T022 [H1–H4] Cenários Gherkin em português e passos do Cucumber — `2897506` (vermelho) → `c8892cc` (24 cenários verdes)
 - [ ] T023 Regras do ArchUnit para as camadas da Alocação
 - [ ] T024 Rodar todos os testes antigos e novos
 - [ ] T025 Medir a cobertura depois e fixar o limite mínimo na esteira
@@ -68,5 +68,7 @@ A Fase 3 depende do domínio pronto, e a Fase 4 depende da Fase 3.
 | Casos de uso e portas, com adaptadores em memória (T016–T017) | Concluída | `4cbd98e` → `8c39895` |
 | Adaptadores, configuração, API e telas (T018–T021) | Concluída | `2e251e3` → `c91be73` |
 | Bug latente da D3, provado por teste (T021b) | Concluída | `f1fa3f2` → `d396581` |
-| Registro da fase 3 e desenho da fase 4 | Concluída | este commit |
-| Cenários BDD (T022) | Próxima | — |
+| Registro da fase 3 e desenho da fase 4 | Concluída | `2ae17c6` |
+| Cenários BDD (T022) | Concluída | `2897506` → `c8892cc` |
+| Registro do BDD | Concluída | este commit |
+| Regras de arquitetura (T023) | Próxima | — |

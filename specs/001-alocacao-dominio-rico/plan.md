@@ -218,6 +218,10 @@ Os passos "Quando" guardam a recusa em vez de deixar a exceção escapar, e os
 "Então" conferem o resultado. Assim cada cenário lê como uma requisição que chega e
 uma resposta que sai.
 
+Resultado: 24 cenários e 136 passos verdes (`c8892cc`). Para conferir que os cenários
+pegam regressão, a regra de hemácias foi trocada por "sempre compatível": 4 cenários
+ficaram vermelhos (3 de compatibilidade e a reserva com bolsa incompatível).
+
 ### Regras de arquitetura (T023)
 
 `CamadasDaAlocacaoTest`, com ArchUnit, importa só as classes de produção e confere:
