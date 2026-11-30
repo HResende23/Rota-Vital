@@ -68,4 +68,18 @@ class SelecaoFefoTest {
         assertEquals(1, fefo.selecionar(requisicao(3), List.of(bolsa("B1", 1)), HOJE).size());
         assertEquals(0, fefo.selecionar(requisicao(1), List.of(), HOJE).size());
     }
+
+    @Test
+    void bolsaQueVenceHojeAindaEntraEVemPrimeiro() {
+        var selecionadas = fefo.selecionar(requisicao(2),
+            List.of(bolsa("AMANHA", 1), bolsa("HOJE", 0), bolsa("ONTEM", -1)), HOJE);
+        assertEquals(List.of("HOJE", "AMANHA"), codigos(selecionadas));
+    }
+
+    @Test
+    void propostaSoConsultaENaoMudaASituacaoDasBolsas() {
+        var candidatas = List.of(bolsa("B1", 1), bolsa("B2", 2));
+        fefo.selecionar(requisicao(2), candidatas, HOJE);
+        candidatas.forEach(bolsa -> assertEquals(DISPONIVEL, bolsa.getStatus()));
+    }
 }
