@@ -44,8 +44,8 @@ refatoração.
 - [x] T022 [H1–H4] Cenários Gherkin em português e passos do Cucumber — `2897506` (vermelho) → `c8892cc` (24 cenários verdes)
 - [x] T023 Regras do ArchUnit para as camadas da Alocação — `d1df4fa`
 - [x] T024 Rodar todos os testes antigos e novos — 396 testes JUnit verdes em `d1df4fa` (um deles roda os 24 cenários BDD)
-- [ ] T025 Medir a cobertura depois e fixar o limite mínimo na esteira
-- [ ] T026 Documentar a entrega e atualizar o README
+- [x] T025 Medir a cobertura depois e fixar o limite mínimo na esteira — `04b1321` (medição) e `3ea3c80` (limites no `pom.xml` e relatório BDD na esteira)
+- [x] T026 Documentar a entrega e atualizar o README — este commit ([resumo da entrega](../../docs/entrega-final/README.md))
 
 ## Dependências
 
@@ -72,5 +72,6 @@ A Fase 3 depende do domínio pronto, e a Fase 4 depende da Fase 3.
 | Cenários BDD (T022) | Concluída | `2897506` → `c8892cc` |
 | Registro do BDD | Concluída | `823f4a0` |
 | Regras de arquitetura (T023) | Concluída | `d1df4fa` |
-| Medição depois e limites de cobertura no plano (T024) | Concluída | este commit |
-| Cobertura mínima na esteira (T025) | Próxima | — |
+| Medição depois e limites de cobertura no plano (T024) | Concluída | `04b1321` |
+| Cobertura mínima na esteira (T025) | Concluída | `3ea3c80` |
+| Resumo da entrega e README (T026) | Concluída | este commit |

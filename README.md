@@ -27,6 +27,13 @@ O projeto busca reduzir desperdícios por vencimento, melhorar a visualização 
 - CSS3 (identidade vermelho e branco, responsiva)
 - SVG (logo e mapa de rotas)
 
+### Qualidade e esteira
+- JUnit, Mockito e MockMvc (testes de unidade e integração)
+- Cucumber (cenários BDD em português)
+- ArchUnit (regras de arquitetura)
+- JaCoCo (cobertura, com mínimo exigido no build)
+- GitHub Actions (CI/CD)
+
 ### Execução
 - Docker e Docker Compose
 
@@ -44,18 +51,27 @@ Rota-Vital/
 ├── src/
 │   ├── main/
 │   │   ├── java/br/com/rotavital/
+│   │   │   ├── alocacao/      # módulo de Alocação em camadas (Clean Architecture)
+│   │   │   │   ├── dominio/         # entidades ricas, objetos de valor, regras e portas
+│   │   │   │   ├── aplicacao/       # casos de uso, sem Spring
+│   │   │   │   ├── adaptadores/     # web (API REST) e persistência (Spring Data JPA)
+│   │   │   │   └── infraestrutura/  # beans, transações e eventos com Spring
 │   │   │   ├── config/        # Spring Security e relógio da aplicação
-│   │   │   ├── controller/    # telas Thymeleaf e APIs REST /api/v1
+│   │   │   ├── controller/    # telas Thymeleaf e APIs REST de remessa e usuário
 │   │   │   ├── dto/           # formulários e respostas
-│   │   │   ├── model/         # bolsa, requisição, remessa, leitura, malha viária
-│   │   │   ├── repository/    # Spring Data JPA
-│   │   │   ├── service/       # estoque, alocação, monitoramento, rota
+│   │   │   ├── model/         # remessa, leitura, malha viária e usuário
+│   │   │   ├── repository/    # Spring Data JPA de remessa e usuário
+│   │   │   ├── service/       # monitoramento, rota, estatística e usuários
 │   │   │   └── RotaVitalApplication.java
 │   │   └── resources/
 │   │       ├── templates/     # login, registro, estoque, requisição, alocação, rota, monitoramento
 │   │       ├── static/        # css, js e img (logo e favicon)
 │   │       └── application.properties
-│   └── test/                  # testes de domínio, integração e fluxo web (H2)
+│   └── test/                  # unidade, integração, fluxo web (H2), ArchUnit e passos do Cucumber
+│       └── resources/features/ # cenários BDD em Gherkin (português)
+├── specs/                     # SDD: especificação, plano, tarefas e máquina de estados
+├── .specify/                  # SDD: constituição do projeto
+├── .github/workflows/         # esteira de CI/CD
 ├── docs/                      # histórias e documentação de cada entrega
 ├── Dockerfile
 ├── compose.yaml
@@ -133,8 +149,16 @@ sh mvnw clean verify
 ```
 
 Os testes usam H2 em modo PostgreSQL e não alteram o banco da aplicação.
-A suíte contém 338 testes (Entrega 04). Consulte
-[a documentação da refatoração e dos testes](docs/entrega-03/backend-tdd.md) para detalhes.
+A suíte tem 396 testes JUnit, incluindo as regras de arquitetura (ArchUnit) e o
+teste que roda os 24 cenários BDD (Cucumber). O `verify` também confere a cobertura
+mínima com o JaCoCo e falha se ela cair. Relatórios gerados:
+
+- cobertura: `target/site/jacoco/index.html`;
+- cenários BDD: `target/cucumber/alocacao.html`;
+- testes: `target/surefire-reports/`.
+
+Consulte [a documentação da entrega final](docs/entrega-final/README.md) e
+[a refatoração da Entrega 03](docs/entrega-03/backend-tdd.md) para detalhes.
 
 ### Versão da entrega
 
@@ -276,6 +300,20 @@ preservados. Requisições alocadas antes do monitoramento mostram o botão
 
 **Documentação detalhada:** [histórias, ciclo da remessa e modelagem](docs/entrega-04/historias.md)
 e [melhorias do backend](docs/entrega-04/melhorias-backend.md).
+
+## 📦 Entrega final — Engenharia de Software
+
+Refatoração do módulo de Alocação com DDD (modelo rico), Clean Architecture, TDD,
+BDD e SDD, garantida por uma esteira de CI/CD no GitHub Actions.
+
+- [Resumo da entrega: o que mudou, cobertura antes e depois e próximos passos](docs/entrega-final/README.md)
+- [Especificação](specs/001-alocacao-dominio-rico/spec.md),
+  [plano](specs/001-alocacao-dominio-rico/plan.md),
+  [tarefas](specs/001-alocacao-dominio-rico/tasks.md) e
+  [máquina de estados com os cenários BDD](specs/001-alocacao-dominio-rico/maquina-de-estados.md)
+- [Cenários Gherkin](src/test/resources/features/alocacao) e
+  [regras de arquitetura](src/test/java/br/com/rotavital/arquitetura/CamadasDaAlocacaoTest.java)
+- [Esteira de CI/CD](.github/workflows/ci.yml)
 
 ## 👥 Integrantes
 

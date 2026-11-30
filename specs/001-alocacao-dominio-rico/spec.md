@@ -3,7 +3,7 @@
 **Funcionalidade**: `001-alocacao-dominio-rico`
 **Branch**: `entrega-final`
 **Criada em**: 30/11/2026
-**Status**: Em implementação · **Máquina de estados**: [maquina-de-estados.md](maquina-de-estados.md)
+**Status**: Implementada em 30/11/2026, com a questão QA-001 em aberto · **Máquina de estados**: [maquina-de-estados.md](maquina-de-estados.md)
 **Origem**: comentários do professor para a entrega final — levar DDD a sério e
 eliminar entidades anêmicas, organizar o sistema em camadas com Clean Architecture,
 planejar a refatoração, aplicar TDD e BDD, usar SDD e manter uma esteira de CI/CD.
@@ -153,3 +153,12 @@ existentes.
 - **CS-003**: O ArchUnit não encontra nenhuma dependência do domínio ou da aplicação
   para Spring, HTTP ou Spring Data.
 - **CS-004**: Os cenários BDD das histórias 1 a 4 rodam na esteira e passam.
+
+### Resultado
+
+| Critério | Resultado |
+|---|---|
+| CS-001 | 396 testes verdes; os casos dos três testes de serviços removidos continuam verificados (nota acima) |
+| CS-002 | 100% das linhas em `alocacao.dominio` e em `alocacao.aplicacao`; o mínimo de 90% está no `jacoco:check` |
+| CS-003 | As 4 regras de `CamadasDaAlocacaoTest` passam e falham quando uma violação é plantada |
+| CS-004 | 24 cenários verdes no `mvn verify`; a esteira confirma no primeiro push da branch |
