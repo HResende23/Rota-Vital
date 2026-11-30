@@ -1,6 +1,7 @@
 package br.com.rotavital;
 
 import br.com.rotavital.alocacao.adaptadores.persistencia.*;
+import br.com.rotavital.alocacao.aplicacao.*;
 import br.com.rotavital.alocacao.dominio.*;
 
 import java.time.LocalDate;
@@ -13,8 +14,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import br.com.rotavital.model.*;
 import br.com.rotavital.repository.*;
-import br.com.rotavital.dto.*;
-import br.com.rotavital.service.AlocacaoService;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -28,7 +27,8 @@ class FluxoWebIntegrationTests {
     @Autowired RequisicaoRepository requisicoes;
     @Autowired BolsaHemoComponenteRepository bolsas;
     @Autowired PasswordEncoder encoder;
-    @Autowired AlocacaoService alocacao;
+    @Autowired CadastrarRequisicao cadastrarRequisicao;
+    @Autowired ConsultarRequisicoes consultarRequisicoes;
 
     @BeforeEach
     void limpar() {
@@ -105,7 +105,7 @@ class FluxoWebIntegrationTests {
         assertTrue(session.isInvalid());
     }
 
-    private Long mvcUsuarioId(Long id) { return alocacao.consultar(id).usuarioId(); }
+    private Long mvcUsuarioId(Long id) { return consultarRequisicoes.porId(id).usuarioId(); }
 
     @Test
     void rejeitaCredenciaisIncorretasDuplicataEConfirmacaoDeSenha() throws Exception {
@@ -132,7 +132,7 @@ class FluxoWebIntegrationTests {
     void bloqueiaAcessoEAlteracaoDeRequisicaoDeOutroUsuario() throws Exception {
         var session = registrarEEntrar();
         var outro = users.saveAndFlush(new User("Outro", "outro@example.com", encoder.encode("senhaTeste123")));
-        Long id = alocacao.cadastrar(new NovaRequisicao(outro.getId(), "Outro hospital",
+        Long id = cadastrarRequisicao.executar(new NovaRequisicao(outro.getId(), "Outro hospital",
             TipoComponente.PLASMA, TipoSanguineo.A_POSITIVO, 1)).id();
         mvc.perform(get("/alocacao").session(session).param("requisicaoId", id.toString()))
             .andExpect(status().isForbidden());

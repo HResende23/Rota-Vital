@@ -1,6 +1,7 @@
 package br.com.rotavital;
 
 import br.com.rotavital.alocacao.adaptadores.persistencia.*;
+import br.com.rotavital.alocacao.aplicacao.*;
 import br.com.rotavital.alocacao.dominio.*;
 
 import java.time.LocalDate;
@@ -18,11 +19,8 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.server.ResponseStatusException;
-import br.com.rotavital.dto.ConfirmacaoReserva;
-import br.com.rotavital.dto.NovaRequisicao;
 import br.com.rotavital.model.*;
 import br.com.rotavital.repository.*;
-import br.com.rotavital.service.AlocacaoService;
 import br.com.rotavital.service.MonitoramentoService;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,7 +34,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class MonitoramentoIntegrationTests {
     @Autowired MockMvc mvc;
-    @Autowired AlocacaoService alocacao;
+    @Autowired CadastrarRequisicao cadastrarRequisicao;
+    @Autowired ConfirmarReserva confirmarReserva;
     @Autowired MonitoramentoService monitoramento;
     @Autowired RemessaRepository remessas;
     @Autowired RequisicaoRepository requisicoes;
@@ -59,7 +58,7 @@ class MonitoramentoIntegrationTests {
     }
 
     private Long requisicao(Long usuario, int quantidade) {
-        return alocacao.cadastrar(new NovaRequisicao(usuario, "Hospital Aurora",
+        return cadastrarRequisicao.executar(new NovaRequisicao(usuario, "Hospital Aurora",
             TipoComponente.CONCENTRADO_HEMACIAS, TipoSanguineo.A_POSITIVO, quantidade)).id();
     }
 
@@ -110,7 +109,7 @@ class MonitoramentoIntegrationTests {
 
         bolsa("B1", TipoSanguineo.A_POSITIVO);
         Long aceita = requisicao(usuarioId, 1);
-        alocacao.confirmar(aceita, new ConfirmacaoReserva(List.of("B1")));
+        confirmarReserva.executar(aceita, new ConfirmacaoReserva(List.of("B1")));
         var erro = assertThrows(ResponseStatusException.class, () -> monitoramento.iniciar(aceita));
         assertEquals(409, erro.getStatusCode().value());
         assertEquals(1, remessas.count());
@@ -177,7 +176,7 @@ class MonitoramentoIntegrationTests {
         var outro = users.saveAndFlush(new User("Outro", "outro@example.com"));
         bolsa("B9", TipoSanguineo.A_POSITIVO);
         Long requisicaoDoOutro = requisicao(outro.getId(), 1);
-        alocacao.confirmar(requisicaoDoOutro, new ConfirmacaoReserva(List.of("B9")));
+        confirmarReserva.executar(requisicaoDoOutro, new ConfirmacaoReserva(List.of("B9")));
         Long id = remessas.findByRequisicaoId(requisicaoDoOutro).orElseThrow().getId();
 
         mvc.perform(get("/api/v1/remessas")).andExpect(jsonPath("$.length()").value(0));

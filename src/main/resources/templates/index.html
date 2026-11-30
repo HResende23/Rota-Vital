@@ -52,8 +52,8 @@
                         <td th:text="${b.tipoSanguineo.rotulo}"></td>
                         <td th:text="${#temporals.format(b.validade, 'dd/MM/yyyy')}"></td>
                         <td><span class="badge"
-                                  th:classappend="${b.estaVencidaEm(hoje) or b.status.name() == 'INDISPONIVEL'} ? 'badge-alerta' : (${b.status.name() == 'DISPONIVEL'} ? 'badge-ok' : 'badge-info')"
-                                  th:text="${b.estaVencidaEm(hoje) ? 'Vencida' : b.status.rotulo}">Disponível</span></td>
+                                  th:classappend="${b.vencida or b.status.name() == 'INDISPONIVEL'} ? 'badge-alerta' : (${b.status.name() == 'DISPONIVEL'} ? 'badge-ok' : 'badge-info')"
+                                  th:text="${b.vencida ? 'Vencida' : b.status.rotulo}">Disponível</span></td>
                     </tr>
                     <tr class="linha-vazia" th:if="${#lists.isEmpty(bolsas)}"><td colspan="5">Nenhuma bolsa encontrada.</td></tr>
                     </tbody>

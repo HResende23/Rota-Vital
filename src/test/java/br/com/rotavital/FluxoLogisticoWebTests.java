@@ -1,6 +1,7 @@
 package br.com.rotavital;
 
 import br.com.rotavital.alocacao.adaptadores.persistencia.*;
+import br.com.rotavital.alocacao.aplicacao.*;
 import br.com.rotavital.alocacao.dominio.*;
 
 import java.time.LocalDate;
@@ -13,11 +14,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
-import br.com.rotavital.dto.ConfirmacaoReserva;
-import br.com.rotavital.dto.NovaRequisicao;
 import br.com.rotavital.model.*;
 import br.com.rotavital.repository.*;
-import br.com.rotavital.service.AlocacaoService;
 import br.com.rotavital.service.MonitoramentoService;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,7 +34,8 @@ class FluxoLogisticoWebTests {
     @Autowired RequisicaoRepository requisicoes;
     @Autowired BolsaHemoComponenteRepository bolsas;
     @Autowired RemessaRepository remessas;
-    @Autowired AlocacaoService alocacao;
+    @Autowired CadastrarRequisicao cadastrarRequisicao;
+    @Autowired ConfirmarReserva confirmarReserva;
     @Autowired MonitoramentoService monitoramento;
     @Autowired PasswordEncoder encoder;
 
@@ -219,9 +218,9 @@ class FluxoLogisticoWebTests {
         var outro = users.saveAndFlush(new User("Outro", "outro@example.com", encoder.encode("senhaTeste123")));
         bolsas.saveAndFlush(new BolsaHemoComponente("B-OUTRO", TipoComponente.PLASMA, TipoSanguineo.O_POSITIVO,
             LocalDate.now().plusDays(3), StatusBolsa.DISPONIVEL));
-        Long requisicao = alocacao.cadastrar(new NovaRequisicao(outro.getId(), "Hospital Primavera",
+        Long requisicao = cadastrarRequisicao.executar(new NovaRequisicao(outro.getId(), "Hospital Primavera",
             TipoComponente.PLASMA, TipoSanguineo.O_POSITIVO, 1)).id();
-        alocacao.confirmar(requisicao, new ConfirmacaoReserva(List.of("B-OUTRO")));
+        confirmarReserva.executar(requisicao, new ConfirmacaoReserva(List.of("B-OUTRO")));
         Long remessaId = remessas.findByRequisicaoId(requisicao).orElseThrow().getId();
 
         assertTrue(tela(sessao, "/monitoramento").contains("Nenhuma remessa monitorada"));

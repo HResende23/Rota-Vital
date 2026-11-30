@@ -1,6 +1,7 @@
 package br.com.rotavital;
 
 import br.com.rotavital.alocacao.adaptadores.persistencia.*;
+import br.com.rotavital.alocacao.aplicacao.*;
 import br.com.rotavital.alocacao.dominio.*;
 
 import java.time.LocalDate;
@@ -15,11 +16,8 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
-import br.com.rotavital.dto.ConfirmacaoReserva;
-import br.com.rotavital.dto.NovaRequisicao;
 import br.com.rotavital.model.*;
 import br.com.rotavital.repository.*;
-import br.com.rotavital.service.AlocacaoService;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -34,7 +32,8 @@ class RotaIntegrationTests {
     private static final LocalDate AMANHA = LocalDate.now().plusDays(1);
 
     @Autowired MockMvc mvc;
-    @Autowired AlocacaoService alocacao;
+    @Autowired CadastrarRequisicao cadastrarRequisicao;
+    @Autowired ConfirmarReserva confirmarReserva;
     @Autowired RemessaRepository remessas;
     @Autowired RequisicaoRepository requisicoes;
     @Autowired BolsaHemoComponenteRepository bolsas;
@@ -59,9 +58,9 @@ class RotaIntegrationTests {
             bolsas.saveAndFlush(new BolsaHemoComponente(codigo, TipoComponente.CONCENTRADO_HEMACIAS,
                 TipoSanguineo.A_POSITIVO, LocalDate.now().plusDays(diasDeValidade), StatusBolsa.DISPONIVEL));
         }
-        Long requisicao = alocacao.cadastrar(new NovaRequisicao(usuario, "Hospital Aurora",
+        Long requisicao = cadastrarRequisicao.executar(new NovaRequisicao(usuario, "Hospital Aurora",
             TipoComponente.CONCENTRADO_HEMACIAS, TipoSanguineo.A_POSITIVO, 2)).id();
-        alocacao.confirmar(requisicao, new ConfirmacaoReserva(List.of(prefixo + "1", prefixo + "2")));
+        confirmarReserva.executar(requisicao, new ConfirmacaoReserva(List.of(prefixo + "1", prefixo + "2")));
         return remessas.findByRequisicaoId(requisicao).orElseThrow().getId();
     }
 
