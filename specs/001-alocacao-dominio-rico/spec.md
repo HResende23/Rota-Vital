@@ -95,6 +95,9 @@ existentes.
 - A reserva valida o lote inteiro antes de mudar qualquer bolsa.
 - Duas reservas simultâneas da mesma bolsa: só uma vence (bloqueio pessimista,
   requisição primeiro e bolsas na ordem do código).
+- Uma bolsa que vence com a remessa a caminho ainda precisa ser bloqueada pelo
+  alerta térmico. "Não aceitar bolsa vencida" vale para o cadastro, não para as
+  mudanças de situação de uma bolsa que já está no estoque.
 
 ## Questões em aberto
 
@@ -142,6 +145,9 @@ existentes.
 ## Critérios de sucesso
 
 - **CS-001**: Todos os testes que existiam antes continuam passando.
+  *Nota da fase 3:* três classes testavam serviços que foram removidos
+  (`CompatibilidadeService` e `EstoqueService`). Os casos delas continuam
+  verificados em `CompatibilidadeTest` e `CadastrarBolsaTest`; ver o plano.
 - **CS-002**: As camadas `dominio` e `aplicacao` da Alocação têm pelo menos 90% de
   cobertura de linhas.
 - **CS-003**: O ArchUnit não encontra nenhuma dependência do domínio ou da aplicação

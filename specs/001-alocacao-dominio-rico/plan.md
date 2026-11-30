@@ -60,7 +60,7 @@ src/test/java/br/com/rotavital/
 ├── alocacao/bdd/               passos do Cucumber
 ├── arquitetura/                regras do ArchUnit
 └── (testes existentes)         integração com MockMvc, mantidos
-src/test/resources/features/    cenários Gherkin em português
+src/test/resources/features/alocacao/    cenários Gherkin em português
 ```
 
 ## Decisões
@@ -158,6 +158,84 @@ continue saindo com o mesmo código HTTP e a mesma mensagem.
 | `CompatibilidadeServiceTests`, `CompatibilidadeMatrizTests` | Cobertos por `CompatibilidadeTest` (mesmas 192 combinações e mesmos exemplos); saem junto com o `CompatibilidadeService` |
 | `EstoqueServiceTests` | Viram testes do caso de uso `CadastrarBolsa`, com repositório em memória |
 | Testes de integração que usavam `AlocacaoService` | Passam a chamar os casos de uso; as asserções não mudam |
+
+### Como a fase 3 ficou
+
+Feita nos commits `2e251e3` (adaptadores e infraestrutura), `c91be73` (API e telas
+nos casos de uso), `f1fa3f2` e `d396581` (bug da D3). Pontos em que a implementação
+detalhou ou ajustou o desenho:
+
+- **Validade no cadastro.** O `NovaBolsaRequest` confere só os campos obrigatórios.
+  "Não aceitar bolsa vencida" ficou apenas no `CadastrarBolsa`, com o relógio da
+  aplicação. O `@FutureOrPresent` usaria o relógio do sistema e repetiria a regra em
+  dois lugares. O código continua 400, e o corpo agora diz
+  `{"erro": "A validade não pode estar no passado"}`.
+- **Esquema do banco.** Sem `@NotNull` na entidade, o Hibernate deixaria de gerar
+  `NOT NULL`. `@Column(nullable = false)` mantém as colunas como eram.
+- **Respostas da API.** Estoque e proposta devolvem `BolsaResposta` em vez da
+  entidade: os mesmos campos, mais `vencida` e `disponivel`.
+- **Telas.** O `TelasController` fica no pacote `controller`, porque o `TelasModel`
+  o atende junto com as telas de rota e monitoramento. Ele chama os mesmos casos de
+  uso da API.
+- **Bug da D3 confirmado.** O teste `alertaBloqueiaInclusiveBolsaQueVenceuDuranteOTransporte`
+  falhou com `ConstraintViolationException ... during update time` antes da correção.
+  Na prática, se uma bolsa vencesse com a remessa a caminho, a leitura que disparava o
+  alerta térmico dava erro e o alerta se perdia.
+- **Testes.** De 594 para 391. Saíram 204 execuções que testavam serviços removidos
+  e já estavam cobertas: as 192 combinações e os 10 exemplos de compatibilidade
+  (`CompatibilidadeTest`) e os 2 testes do estoque (`CadastrarBolsaTest`). Entrou 1
+  teste de regressão.
+
+## Desenho da fase 4: BDD, arquitetura e cobertura
+
+### Cenários BDD (T022)
+
+| Item | Escolha |
+|---|---|
+| Cenários | `src/test/resources/features/alocacao/`: `requisicao.feature`, `proposta.feature`, `reserva.feature` e `compatibilidade.feature`, em português (`# language: pt`), um por caminho da [máquina de estados](maquina-de-estados.md) |
+| Passos | `PassosDaAlocacao`, em `br.com.rotavital.alocacao.bdd`, sobre o `CenarioDeAlocacao` (adaptadores em memória e relógio fixo) |
+| Execução | `CenariosBddTest` chama o Cucumber pela linha de comando (D8) e falha se algum cenário falhar ou tiver passo sem definição |
+| Relatórios | `target/cucumber/alocacao.html` e `alocacao.xml`, publicados pela esteira junto com o JaCoCo |
+
+Vocabulário dos passos:
+
+| Passo | O que faz |
+|---|---|
+| `Dado que hoje é 01/12/2026` | Fixa o relógio |
+| `Dado que o estoque tem as bolsas:` + tabela | Põe as bolsas no estoque como já estariam no banco, inclusive vencidas |
+| `Dado que o Hospital Aurora está cadastrado como solicitante` | Cadastra o solicitante |
+| `Dado que o Hospital Aurora pediu 2 bolsas de CONCENTRADO_HEMACIAS para um paciente A+` | Cria a requisição pendente pelo caso de uso (cadastra o solicitante, se preciso) |
+| `Quando o Hospital Aurora pede ...` e `Quando chega uma requisição com o nome do hospital em branco` | Executa `CadastrarRequisicao` |
+| `Quando o operador pede a proposta de alocação` | Executa `ProporAlocacao` |
+| `Quando o operador confirma a reserva das bolsas "B101, B102"` | Executa `ConfirmarReserva` |
+| `Então a requisição fica ALOCADA` (ou `continua`) | Confere a situação da requisição |
+| `Então as bolsas "B101, B102" ficam RESERVADA` (ou `continuam`) | Confere a situação de cada bolsa |
+| `Então a proposta traz as bolsas "B101, B102"` | Confere as bolsas da proposta, na ordem |
+| `Então o pedido é recusado por regra de negócio: "..."` | Confere o tipo de recusa (dado inválido, regra de negócio ou recurso inexistente) e a mensagem |
+| `Então o monitoramento é avisado da reserva` | Confere o evento `ReservaConfirmada` |
+
+Os passos "Quando" guardam a recusa em vez de deixar a exceção escapar, e os
+"Então" conferem o resultado. Assim cada cenário lê como uma requisição que chega e
+uma resposta que sai.
+
+### Regras de arquitetura (T023)
+
+`CamadasDaAlocacaoTest`, com ArchUnit, importa só as classes de produção e confere:
+
+1. O domínio só depende de `java..`, de `jakarta.persistence..` (concessão D1) e
+   dele mesmo.
+2. A aplicação só depende de `java..`, do domínio e dela mesma: nada de Spring, HTTP
+   ou Spring Data.
+3. A infraestrutura não é usada por nenhuma camada; os adaptadores só pela
+   infraestrutura; a aplicação só pelos adaptadores e pela infraestrutura.
+4. Domínio e aplicação não chamam `LocalDate.now()` sem relógio (D7).
+
+### Cobertura mínima (T025)
+
+O `jacoco:check` roda no `mvn verify`, então a esteira quebra se a cobertura cair:
+
+- projeto inteiro: o valor medido no fim da fase 4, arredondado para baixo;
+- pacotes `alocacao.dominio` e `alocacao.aplicacao`: pelo menos 90% das linhas (CS-002).
 
 ## Estratégia de testes
 

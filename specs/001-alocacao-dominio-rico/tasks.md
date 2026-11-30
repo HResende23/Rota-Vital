@@ -29,12 +29,13 @@ refatoração.
 
 ## Fase 3 — Aplicação e adaptadores
 
-- [ ] T016 [H1–H3] **TESTE** Casos de uso com repositórios em memória
-- [ ] T017 Implementar os casos de uso e as portas (`Requisicoes`, `Bolsas`, `Solicitantes`, `Transacoes`, `PublicadorDeEventos`)
-- [ ] T018 Mover os repositórios Spring Data para `adaptadores/persistencia` e implementar as portas
-- [ ] T019 Mover os controllers REST para `adaptadores/web`, com DTOs de entrada e `TratamentoDeErros`
-- [ ] T020 Ligar os casos de uso nas telas (`TelasController`) e no monitoramento
-- [ ] T021 Declarar os beans em `AlocacaoConfig` e remover `AlocacaoService`, `EstoqueService` e `CompatibilidadeService`
+- [x] T016 [H1–H3] **TESTE** Casos de uso com repositórios em memória — `4cbd98e`
+- [x] T017 Implementar os casos de uso e as portas (`Requisicoes`, `Bolsas`, `Solicitantes`, `Transacoes`, `PublicadorDeEventos`) — `8c39895`
+- [x] T018 Mover os repositórios Spring Data para `adaptadores/persistencia` e implementar as portas — `2e251e3`
+- [x] T019 Mover os controllers REST para `adaptadores/web`, com DTOs de entrada e `TratamentoDeErrosDaAlocacao` — `c91be73`
+- [x] T020 Ligar os casos de uso nas telas (`TelasController`) e no monitoramento — `2e251e3 e c91be73`
+- [x] T021 Declarar os beans em `AlocacaoConfig` e remover `AlocacaoService`, `EstoqueService` e `CompatibilidadeService` — `2e251e3 e c91be73`
+- [x] T021b **TESTE** Bug latente da D3: o alerta térmico não conseguia bloquear bolsa vencida no transporte — `f1fa3f2` → correção `d396581`
 
 ## Fase 4 — BDD, arquitetura e entrega
 
@@ -60,8 +61,12 @@ A Fase 3 depende do domínio pronto, e a Fase 4 depende da Fase 3.
 | Domínio no pacote novo, sem mudar comportamento | Concluída | `3c1bb1b` |
 | Tipo sanguíneo e compatibilidade (T004–T007) | Concluída | `b9d6993` → `f6e6db0` → `672a2c4` |
 | Bolsa com regras por data (T008–T009) | Concluída | `7019c1e` → `80e936b` |
-| Máquina de estados e cenários BDD | Concluída | este commit |
+| Máquina de estados e cenários BDD | Concluída | `311c1ca` |
 | Requisição com invariantes e elegibilidade (T010–T013) | Concluída | `c6b4964` → `e46e62a` |
 | Seleção FEFO (T014–T015) | Concluída | `0547bcb` → `7b50a16` → `0b43ef1` |
-| Desenho da fase 3 no plano | Concluída | este commit |
-| Casos de uso, portas e adaptadores (T016–T021) | Próxima | — |
+| Desenho da fase 3 no plano | Concluída | `f3dc557` |
+| Casos de uso e portas, com adaptadores em memória (T016–T017) | Concluída | `4cbd98e` → `8c39895` |
+| Adaptadores, configuração, API e telas (T018–T021) | Concluída | `2e251e3` → `c91be73` |
+| Bug latente da D3, provado por teste (T021b) | Concluída | `f1fa3f2` → `d396581` |
+| Registro da fase 3 e desenho da fase 4 | Concluída | este commit |
+| Cenários BDD (T022) | Próxima | — |

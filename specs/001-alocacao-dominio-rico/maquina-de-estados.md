@@ -52,6 +52,9 @@ stateDiagram-v2
 **Vencida não é um estado.** É uma condição calculada pela data: uma bolsa está
 vencida quando a validade é anterior a hoje. Uma bolsa que vence hoje ainda vale
 hoje. Por isso o bloqueio funciona até para bolsa vencida, e a reserva nunca.
+Até a correção da decisão D3 isso falhava: a validação da entidade impedia o
+bloqueio. O teste `alertaBloqueiaInclusiveBolsaQueVenceuDuranteOTransporte`
+garante esse caminho.
 
 **Elegível** é a guarda da reserva: mesmo componente da requisição, tipo compatível
 pela regra do componente, situação `DISPONIVEL` e não vencida na data.
