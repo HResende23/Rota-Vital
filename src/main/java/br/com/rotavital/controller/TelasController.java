@@ -1,5 +1,7 @@
 package br.com.rotavital.controller;
 
+import br.com.rotavital.alocacao.dominio.*;
+
 import java.security.Principal;
 import java.util.List;
 import jakarta.validation.Valid;

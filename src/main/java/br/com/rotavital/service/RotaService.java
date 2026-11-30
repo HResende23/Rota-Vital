@@ -1,5 +1,7 @@
 package br.com.rotavital.service;
 
+import br.com.rotavital.alocacao.dominio.*;
+
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.LocalTime;

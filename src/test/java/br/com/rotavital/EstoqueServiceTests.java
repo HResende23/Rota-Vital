@@ -1,5 +1,7 @@
 package br.com.rotavital;
 
+import br.com.rotavital.alocacao.dominio.*;
+
 import br.com.rotavital.model.*;
 import br.com.rotavital.repository.BolsaHemoComponenteRepository;
 import br.com.rotavital.service.EstoqueService;

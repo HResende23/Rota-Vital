@@ -1,4 +1,7 @@
-package br.com.rotavital.model;
+package br.com.rotavital.alocacao.dominio;
+
+import br.com.rotavital.model.User;
+
 
 import java.util.ArrayList;
 import java.util.List;

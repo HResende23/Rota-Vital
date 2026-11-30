@@ -1,5 +1,7 @@
 package br.com.rotavital.service;
 
+import br.com.rotavital.alocacao.dominio.*;
+
 import org.springframework.stereotype.Service;
 import br.com.rotavital.model.*;
 

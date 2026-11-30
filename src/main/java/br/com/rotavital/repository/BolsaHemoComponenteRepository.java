@@ -1,5 +1,7 @@
 package br.com.rotavital.repository;
 
+import br.com.rotavital.alocacao.dominio.*;
+
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.jpa.repository.*;

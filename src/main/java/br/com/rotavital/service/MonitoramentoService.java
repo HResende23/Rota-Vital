@@ -15,7 +15,7 @@ import br.com.rotavital.dto.NovaLeitura;
 import br.com.rotavital.dto.RemessaResposta;
 import br.com.rotavital.dto.RemessaResumo;
 import br.com.rotavital.model.Remessa;
-import br.com.rotavital.model.ReservaConfirmada;
+import br.com.rotavital.alocacao.dominio.ReservaConfirmada;
 import br.com.rotavital.repository.RemessaRepository;
 import br.com.rotavital.repository.RequisicaoRepository;
 

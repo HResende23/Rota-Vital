@@ -1,5 +1,7 @@
 package br.com.rotavital.model;
 
+import br.com.rotavital.alocacao.dominio.*;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;

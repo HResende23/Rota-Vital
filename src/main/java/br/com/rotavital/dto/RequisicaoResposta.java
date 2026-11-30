@@ -1,5 +1,7 @@
 package br.com.rotavital.dto;
 
+import br.com.rotavital.alocacao.dominio.*;
+
 import java.util.List;
 import br.com.rotavital.model.*;
 

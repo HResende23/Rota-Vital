@@ -1,4 +1,5 @@
-package br.com.rotavital.model;
+package br.com.rotavital.alocacao.dominio;
+
 
 /**
  * Hemocomponentes atendidos pelo protótipo. Cada um conhece a faixa térmica

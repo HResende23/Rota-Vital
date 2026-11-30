@@ -2,7 +2,7 @@ package br.com.rotavital.dto;
 
 import br.com.rotavital.model.Remessa;
 import br.com.rotavital.model.StatusRemessa;
-import br.com.rotavital.model.TipoComponente;
+import br.com.rotavital.alocacao.dominio.TipoComponente;
 
 /** Linha de listagem de remessas, sem carregar as leituras do sensor. */
 public record RemessaResumo(Long id, String codigo, Long requisicaoId, String hospital,

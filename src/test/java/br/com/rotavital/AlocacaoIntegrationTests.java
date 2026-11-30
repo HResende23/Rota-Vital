@@ -1,5 +1,7 @@
 package br.com.rotavital;
 
+import br.com.rotavital.alocacao.dominio.*;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.*;
@@ -17,9 +19,9 @@ import br.com.rotavital.dto.*;
 import br.com.rotavital.model.*;
 import br.com.rotavital.repository.*;
 import br.com.rotavital.service.AlocacaoService;
-import static br.com.rotavital.model.TipoComponente.*;
-import static br.com.rotavital.model.TipoSanguineo.*;
-import static br.com.rotavital.model.StatusBolsa.*;
+import static br.com.rotavital.alocacao.dominio.TipoComponente.*;
+import static br.com.rotavital.alocacao.dominio.TipoSanguineo.*;
+import static br.com.rotavital.alocacao.dominio.StatusBolsa.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;

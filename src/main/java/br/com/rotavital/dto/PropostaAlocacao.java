@@ -1,7 +1,7 @@
 package br.com.rotavital.dto;
 
 import java.util.List;
-import br.com.rotavital.model.BolsaHemoComponente;
+import br.com.rotavital.alocacao.dominio.BolsaHemoComponente;
 
 public record PropostaAlocacao(
     Long requisicaoId,

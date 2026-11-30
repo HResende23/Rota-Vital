@@ -1,4 +1,5 @@
-package br.com.rotavital.model;
+package br.com.rotavital.alocacao.dominio;
+
 
 public enum StatusRequisicao {
     PENDENTE_ALOCACAO("Pendente de alocação"),

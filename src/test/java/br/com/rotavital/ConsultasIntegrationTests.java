@@ -1,5 +1,7 @@
 package br.com.rotavital;
 
+import br.com.rotavital.alocacao.dominio.*;
+
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;

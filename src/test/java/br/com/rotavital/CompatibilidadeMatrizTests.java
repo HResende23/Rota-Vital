@@ -1,7 +1,7 @@
 package br.com.rotavital;
 
-import br.com.rotavital.model.TipoComponente;
-import br.com.rotavital.model.TipoSanguineo;
+import br.com.rotavital.alocacao.dominio.TipoComponente;
+import br.com.rotavital.alocacao.dominio.TipoSanguineo;
 import br.com.rotavital.service.CompatibilidadeService;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
-import static br.com.rotavital.model.TipoSanguineo.*;
+import static br.com.rotavital.alocacao.dominio.TipoSanguineo.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Matriz acadêmica já adotada pelo projeto; não define regras clínicas novas. */

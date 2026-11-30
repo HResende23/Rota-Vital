@@ -1,4 +1,5 @@
-package br.com.rotavital.model;
+package br.com.rotavital.alocacao.dominio;
+
 
 /**
  * Evento de domínio publicado pela alocação quando as bolsas de uma requisição são reservadas.

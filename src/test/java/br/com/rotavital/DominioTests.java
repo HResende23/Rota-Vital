@@ -1,5 +1,7 @@
 package br.com.rotavital;
 
+import br.com.rotavital.alocacao.dominio.*;
+
 import br.com.rotavital.model.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -7,8 +9,8 @@ import org.junit.jupiter.params.provider.EnumSource;
 import java.time.LocalDate;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
-import static br.com.rotavital.model.TipoComponente.CONCENTRADO_HEMACIAS;
-import static br.com.rotavital.model.TipoSanguineo.A_POSITIVO;
+import static br.com.rotavital.alocacao.dominio.TipoComponente.CONCENTRADO_HEMACIAS;
+import static br.com.rotavital.alocacao.dominio.TipoSanguineo.A_POSITIVO;
 
 class DominioTests {
     private BolsaHemoComponente bolsa(String codigo, int dias, StatusBolsa status) {
