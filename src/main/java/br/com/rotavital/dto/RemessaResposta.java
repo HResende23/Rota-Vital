@@ -40,7 +40,7 @@ public record RemessaResposta(
             : null;
         List<LeituraResposta> leituras = remessa.getLeituras().stream().map(LeituraResposta::de).toList();
         return new RemessaResposta(remessa.getId(), remessa.getCodigo(), requisicao.getId(),
-            requisicao.getUsuario() == null ? null : requisicao.getUsuario().getId(),
+            requisicao.getUsuarioId(),
             requisicao.getHospital(), requisicao.getComponente(), requisicao.getTipoSanguineo(),
             requisicao.getBolsas().stream().map(BolsaRemessa::de).toList(),
             remessa.getStatus(), remessa.getCaixa(), remessa.getQuantidadeCaixas(), remessa.getFaixa(),

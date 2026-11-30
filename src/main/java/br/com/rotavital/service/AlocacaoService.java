@@ -14,6 +14,8 @@ import br.com.rotavital.dto.NovaRequisicao;
 import br.com.rotavital.dto.PropostaAlocacao;
 import br.com.rotavital.dto.RequisicaoResposta;
 import br.com.rotavital.alocacao.dominio.BolsaHemoComponente;
+import br.com.rotavital.alocacao.dominio.DadoInvalidoException;
+import br.com.rotavital.alocacao.dominio.RegraDeNegocioException;
 import br.com.rotavital.alocacao.dominio.Requisicao;
 import br.com.rotavital.alocacao.dominio.ReservaConfirmada;
 import br.com.rotavital.alocacao.dominio.StatusBolsa;
@@ -45,7 +47,7 @@ public class AlocacaoService {
     public RequisicaoResposta cadastrar(NovaRequisicao dados) {
         var usuario = users.findById(dados.usuarioId()).orElseThrow(() ->
             new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado"));
-        return RequisicaoResposta.de(requisicoes.save(new Requisicao(usuario, dados.hospital(),
+        return RequisicaoResposta.de(requisicoes.save(new Requisicao(usuario.getId(), dados.hospital(),
             dados.componente(), dados.tipoSanguineo(), dados.quantidade())));
     }
 
@@ -88,10 +90,15 @@ public class AlocacaoService {
         exigirPendente(requisicao);
         List<BolsaHemoComponente> selecionadas = buscarSelecaoParaReserva(
             dados.codigosBolsas(), requisicao.getQuantidade());
-        LocalDate hoje = LocalDate.now(relogio);
-        exigirElegibilidade(selecionadas, requisicao, hoje);
-        selecionadas.forEach(bolsa -> bolsa.reservar(hoje));
-        requisicao.alocar(selecionadas);
+        // O agregado confere o lote inteiro e reserva as bolsas; aqui só traduzimos os
+        // erros do domínio para HTTP (provisório, até os casos de uso assumirem).
+        try {
+            requisicao.alocar(selecionadas, LocalDate.now(relogio));
+        } catch (RegraDeNegocioException erro) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, erro.getMessage());
+        } catch (DadoInvalidoException erro) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, erro.getMessage());
+        }
         // O monitoramento escuta o evento e abre a remessa nesta mesma transação:
         // se a abertura falhar, a reserva inteira é desfeita.
         eventos.publishEvent(new ReservaConfirmada(requisicao.getId()));
@@ -111,17 +118,6 @@ public class AlocacaoService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Bolsa não encontrada");
         }
         return selecionadas;
-    }
-
-    private void exigirElegibilidade(List<BolsaHemoComponente> selecionadas,
-                                     Requisicao requisicao, LocalDate hoje) {
-        // Valida o lote inteiro antes de alterar qualquer estado.
-        for (BolsaHemoComponente bolsa : selecionadas) {
-            if (!bolsa.elegivelPara(requisicao.getComponente(), requisicao.getTipoSanguineo(), hoje)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "A bolsa " + bolsa.getCodigo() + " não está mais elegível; consulte nova proposta");
-            }
-        }
     }
 
     private Requisicao buscar(Long id) {

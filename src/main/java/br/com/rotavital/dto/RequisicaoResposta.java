@@ -11,7 +11,7 @@ public record RequisicaoResposta(
 ) {
     public static RequisicaoResposta de(Requisicao requisicao) {
         return new RequisicaoResposta(requisicao.getId(),
-            requisicao.getUsuario() == null ? null : requisicao.getUsuario().getId(), requisicao.getHospital(),
+            requisicao.getUsuarioId(), requisicao.getHospital(),
             requisicao.getComponente(), requisicao.getTipoSanguineo(),
             requisicao.getQuantidade(), requisicao.getStatus(),
             requisicao.getBolsas().stream().map(BolsaHemoComponente::getCodigo).toList());
