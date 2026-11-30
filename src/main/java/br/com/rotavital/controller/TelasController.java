@@ -22,25 +22,29 @@ public class TelasController {
     private final AlocacaoService alocacao;
     private final MonitoramentoService monitoramento;
     private final UsuarioDaSessao sessao;
+    private final java.time.Clock relogio;
 
     public TelasController(EstoqueService estoque, AlocacaoService alocacao,
-                           MonitoramentoService monitoramento, UsuarioDaSessao sessao) {
+                           MonitoramentoService monitoramento, UsuarioDaSessao sessao,
+                           java.time.Clock relogio) {
         this.estoque = estoque; this.alocacao = alocacao;
-        this.monitoramento = monitoramento; this.sessao = sessao;
+        this.monitoramento = monitoramento; this.sessao = sessao; this.relogio = relogio;
     }
 
     @GetMapping({"/estoque", "/index.html"})
     public String estoque(Model model, @RequestParam(required = false) TipoComponente componente,
                            @RequestParam(required = false) TipoSanguineo tipo) {
         var todas = estoque.listarTodas();
+        var hoje = java.time.LocalDate.now(relogio);
         model.addAttribute("bolsas", todas.stream()
             .filter(b -> componente == null || b.getComponente() == componente)
             .filter(b -> tipo == null || b.getTipoSanguineo() == tipo)
             .sorted(java.util.Comparator.comparing(BolsaHemoComponente::getValidade)
                 .thenComparing(BolsaHemoComponente::getCodigo)).toList());
-        model.addAttribute("disponiveis", todas.stream().filter(BolsaHemoComponente::estaDisponivel).count());
+        model.addAttribute("disponiveis", todas.stream().filter(b -> b.estaDisponivelEm(hoje)).count());
         model.addAttribute("reservadas", todas.stream().filter(b -> b.getStatus() == StatusBolsa.RESERVADA).count());
-        model.addAttribute("bloqueadas", todas.stream().filter(b -> b.getStatus() == StatusBolsa.INDISPONIVEL || b.estaVencida()).count());
+        model.addAttribute("bloqueadas", todas.stream().filter(b -> b.getStatus() == StatusBolsa.INDISPONIVEL || b.estaVencidaEm(hoje)).count());
+        model.addAttribute("hoje", hoje);
         model.addAttribute("filtroComponente", componente);
         model.addAttribute("filtroTipo", tipo);
         return "index";

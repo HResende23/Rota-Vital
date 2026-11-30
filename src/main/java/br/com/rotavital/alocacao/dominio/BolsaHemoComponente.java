@@ -1,6 +1,5 @@
 package br.com.rotavital.alocacao.dominio;
 
-
 import java.time.LocalDate;
 
 import jakarta.persistence.Entity;
@@ -11,6 +10,10 @@ import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+/**
+ * Bolsa de hemocomponente do estoque. Decide sozinha se está vencida, disponível e
+ * elegível, sempre para uma data informada pelo relógio da aplicação.
+ */
 @Entity
 public class BolsaHemoComponente {
 
@@ -43,17 +46,27 @@ public class BolsaHemoComponente {
             TipoSanguineo tipoSanguineo,
             LocalDate validade,
             StatusBolsa status) {
-
+        if (codigo == null || codigo.isBlank()) {
+            throw new DadoInvalidoException("O código da bolsa é obrigatório");
+        }
         this.codigo = codigo;
-        this.componente = componente;
-        this.tipoSanguineo = tipoSanguineo;
-        this.validade = validade;
-        this.status = status;
+        this.componente = exigir(componente, "O tipo de componente é obrigatório");
+        this.tipoSanguineo = exigir(tipoSanguineo, "O tipo sanguíneo é obrigatório");
+        this.validade = exigir(validade, "A validade é obrigatória");
+        this.status = exigir(status, "O status da bolsa é obrigatório");
     }
 
-    public void reservar() {
-        if (!estaDisponivel()) {
-            throw new IllegalStateException("Bolsa indisponível para reserva");
+    private static <T> T exigir(T valor, String mensagem) {
+        if (valor == null) {
+            throw new DadoInvalidoException(mensagem);
+        }
+        return valor;
+    }
+
+    /** Reserva a bolsa para uma requisição; só vale se ela estiver disponível na data. */
+    public void reservar(LocalDate hoje) {
+        if (!estaDisponivelEm(hoje)) {
+            throw new RegraDeNegocioException("Bolsa indisponível para reserva");
         }
         this.status = StatusBolsa.RESERVADA;
     }
@@ -63,13 +76,24 @@ public class BolsaHemoComponente {
         this.status = StatusBolsa.INDISPONIVEL;
     }
 
-    public boolean estaVencida() {
-        return validade.isBefore(LocalDate.now());
+    /** Uma bolsa que vence hoje ainda pode ser usada hoje. */
+    public boolean estaVencidaEm(LocalDate data) {
+        return validade.isBefore(data);
     }
 
-    public boolean estaDisponivel() {
-        return status == StatusBolsa.DISPONIVEL
-                && !estaVencida();
+    public boolean estaDisponivelEm(LocalDate data) {
+        return status == StatusBolsa.DISPONIVEL && !estaVencidaEm(data);
+    }
+
+    /**
+     * Elegível para uma requisição: mesmo componente, tipo compatível pela regra do
+     * componente e disponível na data.
+     */
+    public boolean elegivelPara(TipoComponente componenteSolicitado, TipoSanguineo receptor,
+                                LocalDate data) {
+        return componente == componenteSolicitado
+            && componenteSolicitado.compativel(tipoSanguineo, receptor)
+            && estaDisponivelEm(data);
     }
 
     public String getCodigo() {

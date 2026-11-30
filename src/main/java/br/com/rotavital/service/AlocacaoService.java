@@ -1,5 +1,6 @@
 package br.com.rotavital.service;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
@@ -26,18 +27,18 @@ public class AlocacaoService {
     private final UserRepository users;
     private final RequisicaoRepository requisicoes;
     private final BolsaHemoComponenteRepository bolsas;
-    private final CompatibilidadeService compatibilidade;
     private final ApplicationEventPublisher eventos;
+    private final Clock relogio;
 
     public AlocacaoService(RequisicaoRepository requisicoes,
                            BolsaHemoComponenteRepository bolsas,
-                           CompatibilidadeService compatibilidade, UserRepository users,
-                           ApplicationEventPublisher eventos) {
+                           UserRepository users, ApplicationEventPublisher eventos,
+                           Clock relogio) {
         this.users = users;
         this.requisicoes = requisicoes;
         this.bolsas = bolsas;
-        this.compatibilidade = compatibilidade;
         this.eventos = eventos;
+        this.relogio = relogio;
     }
 
     @Transactional
@@ -69,11 +70,12 @@ public class AlocacaoService {
     }
 
     private List<BolsaHemoComponente> selecionarParaProposta(Requisicao requisicao) {
+        LocalDate hoje = LocalDate.now(relogio);
         return bolsas
             .findByComponenteAndStatusAndValidadeGreaterThanEqualOrderByValidadeAscCodigoAsc(
-                requisicao.getComponente(), StatusBolsa.DISPONIVEL, LocalDate.now())
+                requisicao.getComponente(), StatusBolsa.DISPONIVEL, hoje)
             .stream()
-            .filter(b -> compativel(b, requisicao))
+            .filter(b -> b.elegivelPara(requisicao.getComponente(), requisicao.getTipoSanguineo(), hoje))
             .limit(requisicao.getQuantidade())
             .toList();
     }
@@ -86,8 +88,9 @@ public class AlocacaoService {
         exigirPendente(requisicao);
         List<BolsaHemoComponente> selecionadas = buscarSelecaoParaReserva(
             dados.codigosBolsas(), requisicao.getQuantidade());
-        exigirElegibilidade(selecionadas, requisicao);
-        selecionadas.forEach(BolsaHemoComponente::reservar);
+        LocalDate hoje = LocalDate.now(relogio);
+        exigirElegibilidade(selecionadas, requisicao, hoje);
+        selecionadas.forEach(bolsa -> bolsa.reservar(hoje));
         requisicao.alocar(selecionadas);
         // O monitoramento escuta o evento e abre a remessa nesta mesma transação:
         // se a abertura falhar, a reserva inteira é desfeita.
@@ -111,20 +114,14 @@ public class AlocacaoService {
     }
 
     private void exigirElegibilidade(List<BolsaHemoComponente> selecionadas,
-                                     Requisicao requisicao) {
+                                     Requisicao requisicao, LocalDate hoje) {
         // Valida o lote inteiro antes de alterar qualquer estado.
         for (BolsaHemoComponente bolsa : selecionadas) {
-            if (!bolsa.estaDisponivel() || !compativel(bolsa, requisicao)) {
+            if (!bolsa.elegivelPara(requisicao.getComponente(), requisicao.getTipoSanguineo(), hoje)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "A bolsa " + bolsa.getCodigo() + " não está mais elegível; consulte nova proposta");
             }
         }
-    }
-
-    private boolean compativel(BolsaHemoComponente bolsa, Requisicao requisicao) {
-        return bolsa.getComponente() == requisicao.getComponente()
-            && compatibilidade.compativel(requisicao.getComponente(),
-                bolsa.getTipoSanguineo(), requisicao.getTipoSanguineo());
     }
 
     private Requisicao buscar(Long id) {

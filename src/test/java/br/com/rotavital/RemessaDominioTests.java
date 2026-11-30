@@ -25,7 +25,7 @@ class RemessaDominioTests {
         for (int i = 1; i <= quantidade; i++) {
             var bolsa = new BolsaHemoComponente("B" + i, componente, TipoSanguineo.A_POSITIVO,
                 LocalDate.now().plusDays(5), StatusBolsa.DISPONIVEL);
-            bolsa.reservar();
+            bolsa.reservar(LocalDate.now());
             bolsas.add(bolsa);
         }
         requisicao.alocar(bolsas);
