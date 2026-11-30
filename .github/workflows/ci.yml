@@ -1,14 +1,16 @@
 # Esteira de CI/CD do Rota Vital.
-# CI: todo push e todo pull request compilam, rodam os testes (JUnit, Cucumber e ArchUnit)
-# e medem a cobertura com o JaCoCo. A esteira falha se algum teste ou cenário BDD quebrar,
-# se uma regra de arquitetura for violada ou se a cobertura ficar abaixo do mínimo do
-# pom.xml (95% das linhas e 83% dos ramos; 90% no domínio e na aplicação da Alocação).
+# CI: todo pull request para a main e todo push na main compilam, rodam os testes
+# (JUnit, Cucumber e ArchUnit) e medem a cobertura com o JaCoCo. Como o PR passa pela
+# esteira antes do merge, nada entra na main sem ela (princípio IV da constituição).
+# A esteira falha se algum teste ou cenário BDD quebrar, se uma regra de arquitetura
+# for violada ou se a cobertura ficar abaixo do mínimo do pom.xml (95% das linhas e
+# 83% dos ramos; 90% no domínio e na aplicação da Alocação).
 # CD: a cada push na main, a imagem Docker é gerada e publicada no GitHub Container Registry.
 name: CI/CD
 
 on:
   push:
-    branches: [main, entrega-final]
+    branches: [main]
   pull_request:
     branches: [main]
 
