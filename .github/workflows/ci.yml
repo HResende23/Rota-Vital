@@ -1,7 +1,8 @@
 # Esteira de CI/CD do Rota Vital.
 # CI: todo push e todo pull request compilam, rodam os testes (JUnit, Cucumber e ArchUnit)
-# e medem a cobertura com o JaCoCo. A esteira falha se algum teste quebrar ou se a
-# cobertura ficar abaixo do mínimo definido no pom.xml.
+# e medem a cobertura com o JaCoCo. A esteira falha se algum teste ou cenário BDD quebrar,
+# se uma regra de arquitetura for violada ou se a cobertura ficar abaixo do mínimo do
+# pom.xml (95% das linhas e 83% dos ramos; 90% no domínio e na aplicação da Alocação).
 # CD: a cada push na main, a imagem Docker é gerada e publicada no GitHub Container Registry.
 name: CI/CD
 
@@ -50,6 +51,14 @@ jobs:
         with:
           name: relatorios-dos-testes
           path: target/surefire-reports/
+          if-no-files-found: ignore
+
+      - name: Guardar o relatório dos cenários BDD
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: cenarios-bdd
+          path: target/cucumber/
           if-no-files-found: ignore
 
   imagem:

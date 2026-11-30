@@ -108,6 +108,49 @@
 							<goal>report</goal>
 						</goals>
 					</execution>
+					<!-- Quebra o build se a cobertura cair abaixo do mínimo (ver specs/001-alocacao-dominio-rico/plan.md) -->
+					<execution>
+						<id>verificar-cobertura</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<!-- Projeto inteiro: 95% das linhas e 83% dos ramos -->
+								<rule>
+									<element>BUNDLE</element>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.95</minimum>
+										</limit>
+										<limit>
+											<counter>BRANCH</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.83</minimum>
+										</limit>
+									</limits>
+								</rule>
+								<!-- Domínio e aplicação da Alocação: 90% das linhas (CS-002) -->
+								<rule>
+									<element>PACKAGE</element>
+									<includes>
+										<include>br.com.rotavital.alocacao.dominio</include>
+										<include>br.com.rotavital.alocacao.aplicacao</include>
+									</includes>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.90</minimum>
+										</limit>
+									</limits>
+								</rule>
+							</rules>
+						</configuration>
+					</execution>
 				</executions>
 			</plugin>
 		</plugins>
