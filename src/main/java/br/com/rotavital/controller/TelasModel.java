@@ -4,8 +4,8 @@ import java.security.Principal;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import br.com.rotavital.model.TipoComponente;
-import br.com.rotavital.model.TipoSanguineo;
+import br.com.rotavital.alocacao.dominio.TipoComponente;
+import br.com.rotavital.alocacao.dominio.TipoSanguineo;
 import br.com.rotavital.service.MalhaViaria;
 import br.com.rotavital.service.UserService;
 

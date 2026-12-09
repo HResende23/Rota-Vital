@@ -1,9 +1,9 @@
 package br.com.rotavital.dto;
 
 import java.time.LocalDate;
-import br.com.rotavital.model.BolsaHemoComponente;
-import br.com.rotavital.model.StatusBolsa;
-import br.com.rotavital.model.TipoSanguineo;
+import br.com.rotavital.alocacao.dominio.BolsaHemoComponente;
+import br.com.rotavital.alocacao.dominio.StatusBolsa;
+import br.com.rotavital.alocacao.dominio.TipoSanguineo;
 
 public record BolsaRemessa(String codigo, TipoSanguineo tipoSanguineo, LocalDate validade, StatusBolsa status) {
     public static BolsaRemessa de(BolsaHemoComponente bolsa) {

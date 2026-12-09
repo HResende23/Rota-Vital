@@ -15,6 +15,9 @@
 	<description>Protótipos de baixa fidelidade do projeto Rota Vital.</description>
 	<properties>
 		<java.version>17</java.version>
+		<jacoco.version>0.8.15</jacoco.version>
+		<cucumber.version>8.0.4</cucumber.version>
+		<archunit.version>1.5.1</archunit.version>
 	</properties>
 <dependencies>
 
@@ -62,6 +65,20 @@
         <artifactId>h2</artifactId>
         <scope>test</scope>
     </dependency>
+    <!-- BDD: cenários em Gherkin (português) executados pelo Cucumber -->
+    <dependency>
+        <groupId>io.cucumber</groupId>
+        <artifactId>cucumber-java</artifactId>
+        <version>${cucumber.version}</version>
+        <scope>test</scope>
+    </dependency>
+    <!-- Testes de arquitetura: garantem a regra de dependência entre as camadas -->
+    <dependency>
+        <groupId>com.tngtech.archunit</groupId>
+        <artifactId>archunit</artifactId>
+        <version>${archunit.version}</version>
+        <scope>test</scope>
+    </dependency>
 </dependencies>
 	
 	<build>
@@ -69,6 +86,72 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<!-- Mede a cobertura dos testes. Relatório em target/site/jacoco/index.html -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>${jacoco.version}</version>
+				<executions>
+					<!-- Liga o agente do JaCoCo na JVM que roda os testes -->
+					<execution>
+						<id>preparar-agente</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<!-- Gera o relatório (HTML, XML e CSV) depois dos testes -->
+					<execution>
+						<id>gerar-relatorio</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+					<!-- Quebra o build se a cobertura cair abaixo do mínimo (ver specs/001-alocacao-dominio-rico/plan.md) -->
+					<execution>
+						<id>verificar-cobertura</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<!-- Projeto inteiro: 95% das linhas e 83% dos ramos -->
+								<rule>
+									<element>BUNDLE</element>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.95</minimum>
+										</limit>
+										<limit>
+											<counter>BRANCH</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.83</minimum>
+										</limit>
+									</limits>
+								</rule>
+								<!-- Domínio e aplicação da Alocação: 90% das linhas (CS-002) -->
+								<rule>
+									<element>PACKAGE</element>
+									<includes>
+										<include>br.com.rotavital.alocacao.dominio</include>
+										<include>br.com.rotavital.alocacao.aplicacao</include>
+									</includes>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.90</minimum>
+										</limit>
+									</limits>
+								</rule>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>

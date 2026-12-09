@@ -6,7 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import br.com.rotavital.service.UserService;
 import br.com.rotavital.dto.RemessaResposta;
-import br.com.rotavital.dto.RequisicaoResposta;
+import br.com.rotavital.alocacao.aplicacao.RequisicaoResposta;
 
 @Component
 public class UsuarioDaSessao {

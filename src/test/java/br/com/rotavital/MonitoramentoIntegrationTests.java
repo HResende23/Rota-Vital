@@ -1,5 +1,9 @@
 package br.com.rotavital;
 
+import br.com.rotavital.alocacao.adaptadores.persistencia.*;
+import br.com.rotavital.alocacao.aplicacao.*;
+import br.com.rotavital.alocacao.dominio.*;
+
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,16 +14,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.server.ResponseStatusException;
-import br.com.rotavital.dto.ConfirmacaoReserva;
-import br.com.rotavital.dto.NovaRequisicao;
 import br.com.rotavital.model.*;
 import br.com.rotavital.repository.*;
-import br.com.rotavital.service.AlocacaoService;
 import br.com.rotavital.service.MonitoramentoService;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -33,12 +35,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class MonitoramentoIntegrationTests {
     @Autowired MockMvc mvc;
-    @Autowired AlocacaoService alocacao;
+    @Autowired CadastrarRequisicao cadastrarRequisicao;
+    @Autowired ConfirmarReserva confirmarReserva;
     @Autowired MonitoramentoService monitoramento;
     @Autowired RemessaRepository remessas;
     @Autowired RequisicaoRepository requisicoes;
     @Autowired BolsaHemoComponenteRepository bolsas;
     @Autowired UserRepository users;
+    @Autowired JdbcTemplate jdbc;
     private Long usuarioId;
 
     @BeforeEach
@@ -56,7 +60,7 @@ class MonitoramentoIntegrationTests {
     }
 
     private Long requisicao(Long usuario, int quantidade) {
-        return alocacao.cadastrar(new NovaRequisicao(usuario, "Hospital Aurora",
+        return cadastrarRequisicao.executar(new NovaRequisicao(usuario, "Hospital Aurora",
             TipoComponente.CONCENTRADO_HEMACIAS, TipoSanguineo.A_POSITIVO, quantidade)).id();
     }
 
@@ -107,7 +111,7 @@ class MonitoramentoIntegrationTests {
 
         bolsa("B1", TipoSanguineo.A_POSITIVO);
         Long aceita = requisicao(usuarioId, 1);
-        alocacao.confirmar(aceita, new ConfirmacaoReserva(List.of("B1")));
+        confirmarReserva.executar(aceita, new ConfirmacaoReserva(List.of("B1")));
         var erro = assertThrows(ResponseStatusException.class, () -> monitoramento.iniciar(aceita));
         assertEquals(409, erro.getStatusCode().value());
         assertEquals(1, remessas.count());
@@ -152,6 +156,21 @@ class MonitoramentoIntegrationTests {
     }
 
     @Test
+    void alertaBloqueiaInclusiveBolsaQueVenceuDuranteOTransporte() throws Exception {
+        Long id = remessaReservada();
+        // A bolsa estava válida na reserva e venceu com a remessa a caminho.
+        jdbc.update("update bolsa_hemo_componente set validade = ? where codigo = ?",
+            LocalDate.now().minusDays(1), "B101");
+        leitura(id, "{\"temperatura\":7.0}").andExpect(status().isCreated());
+        leitura(id, "{\"temperatura\":8.0}")
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.status").value("PENDENTE_AVALIACAO"));
+        assertEquals(StatusBolsa.INDISPONIVEL, bolsas.findById("B101").orElseThrow().getStatus(),
+            "a bolsa vencida também precisa ser bloqueada");
+        assertEquals(StatusBolsa.INDISPONIVEL, bolsas.findById("B102").orElseThrow().getStatus());
+    }
+
+    @Test
     void reconhecerSemAlertaEhConflito() throws Exception {
         Long id = remessaReservada();
         mvc.perform(post("/api/v1/remessas/" + id + "/alerta/reconhecimento").with(csrf()))
@@ -174,7 +193,7 @@ class MonitoramentoIntegrationTests {
         var outro = users.saveAndFlush(new User("Outro", "outro@example.com"));
         bolsa("B9", TipoSanguineo.A_POSITIVO);
         Long requisicaoDoOutro = requisicao(outro.getId(), 1);
-        alocacao.confirmar(requisicaoDoOutro, new ConfirmacaoReserva(List.of("B9")));
+        confirmarReserva.executar(requisicaoDoOutro, new ConfirmacaoReserva(List.of("B9")));
         Long id = remessas.findByRequisicaoId(requisicaoDoOutro).orElseThrow().getId();
 
         mvc.perform(get("/api/v1/remessas")).andExpect(jsonPath("$.length()").value(0));

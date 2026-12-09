@@ -1,5 +1,7 @@
 package br.com.rotavital;
 
+import br.com.rotavital.alocacao.dominio.*;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -17,16 +19,15 @@ class RemessaDominioTests {
     private static final LocalDateTime INICIO = LocalDateTime.of(2030, 1, 10, 9, 0);
 
     private Requisicao alocada(TipoComponente componente, int quantidade) {
-        var requisicao = new Requisicao(new User("Ana", "ana@example.com"), "Hospital Aurora",
+        var requisicao = new Requisicao(1L, "Hospital Aurora",
             componente, TipoSanguineo.A_POSITIVO, quantidade);
         List<BolsaHemoComponente> bolsas = new ArrayList<>();
         for (int i = 1; i <= quantidade; i++) {
             var bolsa = new BolsaHemoComponente("B" + i, componente, TipoSanguineo.A_POSITIVO,
                 LocalDate.now().plusDays(5), StatusBolsa.DISPONIVEL);
-            bolsa.reservar();
             bolsas.add(bolsa);
         }
-        requisicao.alocar(bolsas);
+        requisicao.alocar(bolsas, LocalDate.now());
         return requisicao;
     }
 
@@ -43,7 +44,7 @@ class RemessaDominioTests {
 
     @Test
     void monitoramentoSoComecaAposAReserva() {
-        var pendente = new Requisicao(new User("Ana", "ana@example.com"), "Hospital Aurora",
+        var pendente = new Requisicao(1L, "Hospital Aurora",
             TipoComponente.PLASMA, TipoSanguineo.A_POSITIVO, 1);
         assertThrows(IllegalStateException.class, () -> Remessa.iniciarMonitoramento(pendente, INICIO));
         var remessa = remessa();

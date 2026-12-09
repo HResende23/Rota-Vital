@@ -1,5 +1,7 @@
 package br.com.rotavital.dto;
 
+import br.com.rotavital.alocacao.dominio.*;
+
 import br.com.rotavital.model.*;
 import jakarta.validation.constraints.*;
 

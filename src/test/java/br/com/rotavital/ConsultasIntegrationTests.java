@@ -1,5 +1,9 @@
 package br.com.rotavital;
 
+import br.com.rotavital.alocacao.adaptadores.persistencia.*;
+import br.com.rotavital.alocacao.aplicacao.*;
+import br.com.rotavital.alocacao.dominio.*;
+
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -18,7 +22,6 @@ import jakarta.persistence.EntityManagerFactory;
 import br.com.rotavital.dto.*;
 import br.com.rotavital.model.*;
 import br.com.rotavital.repository.*;
-import br.com.rotavital.service.AlocacaoService;
 import br.com.rotavital.service.MonitoramentoService;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -31,7 +34,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class ConsultasIntegrationTests {
     private static final int RESERVAS = 3;
 
-    @Autowired AlocacaoService alocacao;
+    @Autowired CadastrarRequisicao cadastrarRequisicao;
+
+    @Autowired ConfirmarReserva confirmarReserva;
+
+    @Autowired ConsultarRequisicoes consultarRequisicoes;
     @Autowired MonitoramentoService monitoramento;
     @Autowired RemessaRepository remessas;
     @Autowired RequisicaoRepository requisicoes;
@@ -53,9 +60,9 @@ class ConsultasIntegrationTests {
             String codigo = "C" + i;
             bolsas.saveAndFlush(new BolsaHemoComponente(codigo, TipoComponente.CONCENTRADO_HEMACIAS,
                 TipoSanguineo.O_NEGATIVO, LocalDate.now().plusDays(5), StatusBolsa.DISPONIVEL));
-            Long requisicao = alocacao.cadastrar(new NovaRequisicao(usuarioId, "Hospital Aurora",
+            Long requisicao = cadastrarRequisicao.executar(new NovaRequisicao(usuarioId, "Hospital Aurora",
                 TipoComponente.CONCENTRADO_HEMACIAS, TipoSanguineo.A_POSITIVO, 1)).id();
-            alocacao.confirmar(requisicao, new ConfirmacaoReserva(List.of(codigo)));
+            confirmarReserva.executar(requisicao, new ConfirmacaoReserva(List.of(codigo)));
         }
     }
 
@@ -87,7 +94,7 @@ class ConsultasIntegrationTests {
 
     @Test
     void listagemDeRequisicoesTrazAsBolsasNaMesmaConsulta() {
-        Medicao<List<RequisicaoResposta>> medicao = medir(() -> alocacao.listarDoUsuario(usuarioId));
+        Medicao<List<RequisicaoResposta>> medicao = medir(() -> consultarRequisicoes.doSolicitante(usuarioId));
 
         assertEquals(List.of(List.of("C3"), List.of("C2"), List.of("C1")),
             medicao.resultado().stream().map(RequisicaoResposta::codigosBolsas).toList(),

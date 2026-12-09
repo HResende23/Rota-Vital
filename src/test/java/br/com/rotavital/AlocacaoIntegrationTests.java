@@ -1,5 +1,9 @@
 package br.com.rotavital;
 
+import br.com.rotavital.alocacao.adaptadores.persistencia.*;
+import br.com.rotavital.alocacao.aplicacao.*;
+import br.com.rotavital.alocacao.dominio.*;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.*;
@@ -12,14 +16,11 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.server.ResponseStatusException;
-import br.com.rotavital.dto.*;
 import br.com.rotavital.model.*;
 import br.com.rotavital.repository.*;
-import br.com.rotavital.service.AlocacaoService;
-import static br.com.rotavital.model.TipoComponente.*;
-import static br.com.rotavital.model.TipoSanguineo.*;
-import static br.com.rotavital.model.StatusBolsa.*;
+import static br.com.rotavital.alocacao.dominio.TipoComponente.*;
+import static br.com.rotavital.alocacao.dominio.TipoSanguineo.*;
+import static br.com.rotavital.alocacao.dominio.StatusBolsa.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -29,7 +30,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class AlocacaoIntegrationTests {
     @Autowired MockMvc mvc;
-    @Autowired AlocacaoService service;
+    @Autowired CadastrarRequisicao cadastrarRequisicao;
+    @Autowired ConfirmarReserva confirmarReserva;
+    @Autowired ConsultarRequisicoes consultarRequisicoes;
+    @Autowired ProporAlocacao proporAlocacao;
     @Autowired BolsaHemoComponenteRepository bolsas;
     @Autowired RequisicaoRepository requisicoes;
     @Autowired JdbcTemplate jdbc;
@@ -45,7 +49,7 @@ class AlocacaoIntegrationTests {
     }
 
     private Long requisicao(int quantidade) {
-        return service.cadastrar(new NovaRequisicao(usuarioId, "Hospital Aurora", CONCENTRADO_HEMACIAS,
+        return cadastrarRequisicao.executar(new NovaRequisicao(usuarioId, "Hospital Aurora", CONCENTRADO_HEMACIAS,
             A_POSITIVO, quantidade)).id();
     }
 
@@ -80,14 +84,14 @@ class AlocacaoIntegrationTests {
             .andExpect(jsonPath("$.bolsas[1].codigo").value("B102"))
             .andExpect(jsonPath("$.faltantes").value(0));
         assertEquals(DISPONIVEL, bolsas.findById("B101").orElseThrow().getStatus());
-        assertEquals(StatusRequisicao.PENDENTE_ALOCACAO, service.consultar(id).status());
+        assertEquals(StatusRequisicao.PENDENTE_ALOCACAO, consultarRequisicoes.porId(id).status());
     }
 
     @Test
     void desempataPorCodigoEAceitaValidadeHoje() {
         Long id = requisicao(1);
         bolsa("B2", 0); bolsa("B1", 0);
-        assertEquals("B1", service.propor(id).bolsas().get(0).getCodigo());
+        assertEquals("B1", proporAlocacao.executar(id).bolsas().get(0).codigo());
     }
 
     @Test
@@ -120,13 +124,13 @@ class AlocacaoIntegrationTests {
     void revalidaPropostaAntigaSemReservarParcialmente() throws Exception {
         Long primeira = requisicao(2), segunda = requisicao(1);
         bolsa("B1", 1); bolsa("B2", 2);
-        assertEquals(2, service.propor(primeira).selecionadas());
-        service.confirmar(segunda, new ConfirmacaoReserva(List.of("B2")));
+        assertEquals(2, proporAlocacao.executar(primeira).selecionadas());
+        confirmarReserva.executar(segunda, new ConfirmacaoReserva(List.of("B2")));
         mvc.perform(post(url(primeira) + "/reserva").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
             .content("{\"codigosBolsas\":[\"B1\",\"B2\"]}"))
             .andExpect(status().isConflict());
         assertEquals(DISPONIVEL, bolsas.findById("B1").orElseThrow().getStatus());
-        assertEquals(StatusRequisicao.PENDENTE_ALOCACAO, service.consultar(primeira).status());
+        assertEquals(StatusRequisicao.PENDENTE_ALOCACAO, consultarRequisicoes.porId(primeira).status());
     }
 
     @Test
@@ -166,7 +170,7 @@ class AlocacaoIntegrationTests {
     @Test
     void revalidaVencimentoNaConfirmacao() throws Exception {
         Long id = requisicao(1); bolsa("B1", 0);
-        assertEquals(1, service.propor(id).selecionadas());
+        assertEquals(1, proporAlocacao.executar(id).selecionadas());
         jdbc.update("update bolsa_hemo_componente set validade = ? where codigo = ?",
             LocalDate.now().minusDays(1), "B1");
         mvc.perform(post(url(id) + "/reserva").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()).contentType(MediaType.APPLICATION_JSON)
@@ -202,9 +206,9 @@ class AlocacaoIntegrationTests {
     private int tentarReserva(Long id, CountDownLatch inicio) throws InterruptedException {
         inicio.await();
         try {
-            service.confirmar(id, new ConfirmacaoReserva(List.of("B1")));
+            confirmarReserva.executar(id, new ConfirmacaoReserva(List.of("B1")));
             return 200;
-        } catch (ResponseStatusException erro) { return erro.getStatusCode().value(); }
+        } catch (RegraDeNegocioException erro) { return 409; }
     }
 
     @ParameterizedTest
@@ -264,7 +268,7 @@ class AlocacaoIntegrationTests {
             .andExpect(status().isConflict());
         assertEquals(DISPONIVEL, bolsas.findById("B1").orElseThrow().getStatus());
         assertEquals(DISPONIVEL, bolsas.findById("B2").orElseThrow().getStatus());
-        assertTrue(service.consultar(id).codigosBolsas().isEmpty());
+        assertTrue(consultarRequisicoes.porId(id).codigosBolsas().isEmpty());
     }
 
     @Test
@@ -275,7 +279,7 @@ class AlocacaoIntegrationTests {
             .content("{\"codigosBolsas\":[\"B1\",\"AUSENTE\"]}"))
             .andExpect(status().isNotFound());
         assertEquals(DISPONIVEL, bolsas.findById("B1").orElseThrow().getStatus());
-        assertEquals(StatusRequisicao.PENDENTE_ALOCACAO, service.consultar(id).status());
+        assertEquals(StatusRequisicao.PENDENTE_ALOCACAO, consultarRequisicoes.porId(id).status());
     }
 
     @Test
@@ -290,7 +294,7 @@ class AlocacaoIntegrationTests {
             inicio.countDown();
             assertEquals(List.of(200, 409), List.of(primeira.get(10, TimeUnit.SECONDS),
                 segunda.get(10, TimeUnit.SECONDS)).stream().sorted().toList());
-            assertEquals(List.of("B1"), service.consultar(id).codigosBolsas());
+            assertEquals(List.of("B1"), consultarRequisicoes.porId(id).codigosBolsas());
         } finally {
             executor.shutdownNow();
         }

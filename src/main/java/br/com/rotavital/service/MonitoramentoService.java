@@ -15,9 +15,9 @@ import br.com.rotavital.dto.NovaLeitura;
 import br.com.rotavital.dto.RemessaResposta;
 import br.com.rotavital.dto.RemessaResumo;
 import br.com.rotavital.model.Remessa;
-import br.com.rotavital.model.ReservaConfirmada;
+import br.com.rotavital.alocacao.dominio.ReservaConfirmada;
 import br.com.rotavital.repository.RemessaRepository;
-import br.com.rotavital.repository.RequisicaoRepository;
+import br.com.rotavital.alocacao.dominio.Requisicoes;
 
 /**
  * Monitoramento térmico da remessa: começa automaticamente quando a reserva é confirmada
@@ -26,10 +26,10 @@ import br.com.rotavital.repository.RequisicaoRepository;
 @Service
 public class MonitoramentoService {
     private final RemessaRepository remessas;
-    private final RequisicaoRepository requisicoes;
+    private final Requisicoes requisicoes;
     private final Clock relogio;
 
-    public MonitoramentoService(RemessaRepository remessas, RequisicaoRepository requisicoes, Clock relogio) {
+    public MonitoramentoService(RemessaRepository remessas, Requisicoes requisicoes, Clock relogio) {
         this.remessas = remessas;
         this.requisicoes = requisicoes;
         this.relogio = relogio;
@@ -48,7 +48,7 @@ public class MonitoramentoService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                 "O monitoramento desta requisição já foi iniciado");
         }
-        var requisicao = requisicoes.findById(requisicaoId).orElseThrow(() ->
+        var requisicao = requisicoes.porId(requisicaoId).orElseThrow(() ->
             new ResponseStatusException(HttpStatus.NOT_FOUND, "Requisição não encontrada"));
         Remessa remessa;
         try {
